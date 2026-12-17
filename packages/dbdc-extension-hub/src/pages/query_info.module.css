@@ -1,0 +1,14 @@
+.meta {
+    color: var(--color_fg_muted);
+    font-size: var(--font_size_caption);
+    font-variant-numeric: tabular-nums;
+}
+
+.sql {
+    margin: 0;
+    overflow-x: auto;
+    font-family: var(--font_family_mono);
+    font-size: var(--font_size_caption);
+    line-height: 1.6;
+    user-select: text;
+}

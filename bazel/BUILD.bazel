@@ -1,0 +1,8 @@
+load("@aspect_rules_js//js:defs.bzl", "js_binary")
+
+# ESLint with --fix on the workspace, see eslint.bzl: bazel run //bazel:eslint_fix [-- <paths>]
+js_binary(
+    name = "eslint_fix",
+    data = ["//:eslint_config"],
+    entry_point = "eslint_fix.mjs",
+)

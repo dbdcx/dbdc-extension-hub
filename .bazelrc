@@ -1,0 +1,17 @@
+# Local overrides (gitignored, not committed).
+try-import %workspace%/.bazelrc.user
+
+# Opt out of the Aspect ruleset usage telemetry (aspect_tools_telemetry).
+common --repo_env=DO_NOT_TRACK=1
+
+common --enable_platform_specific_config
+
+# Mirrors for flaky download hosts
+common --downloader_config=bazel/downloader.cfg
+
+# Full release mode for the deployed pages
+build:release -c opt
+
+# Show errors by default
+test --test_output=errors
+test:verbose --test_output=all

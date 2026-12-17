@@ -1,0 +1,86 @@
+/* The chrome of the hub: the dark bar at the top, dark in both color schemes like the stripe of DBDC Studio
+   (src/app/navbar.module.css there), and the page below it */
+
+.container {
+    display: grid;
+    grid-template-rows: calc(44px + var(--safe_area_top, 0px)) minmax(0, 1fr);
+    height: 100%;
+}
+
+.top_bar {
+    color-scheme: dark;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-width: 0;
+    padding: var(--safe_area_top, 0px) 12px 0 16px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color_fg);
+    fill: currentColor;
+    font-family: var(--font_family);
+    cursor: pointer;
+}
+
+.brand_separator {
+    flex-shrink: 0;
+    width: 1px;
+    height: 16px;
+    background: var(--color_bg_selected);
+}
+
+.brand_name {
+    font-size: var(--font_size_small);
+    font-weight: 400;
+    color: var(--color_fg_muted);
+    white-space: nowrap;
+}
+
+.top_bar_actions {
+    display: flex;
+    align-items: center;
+    column-gap: 4px;
+}
+
+.top_bar_button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--border_radius);
+    background: transparent;
+    color: var(--color_fg);
+    fill: currentColor;
+    cursor: pointer;
+}
+
+/* The light tint of the buttons, a darkening would vanish on the dark chrome */
+.top_bar_button:hover {
+    background-color: var(--color_bg_hover);
+    border-color: var(--color_bg_hover);
+}
+
+.top_bar_button:focus-visible,
+.brand:focus-visible {
+    outline: 2px solid var(--color_focus);
+    outline-offset: 1px;
+}
+
+.page_container {
+    height: 100%;
+    width: 100%;
+    min-height: 0;
+    overflow: hidden;
+}

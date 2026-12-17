@@ -1,0 +1,198 @@
+load("@aspect_bazel_lib//lib:copy_to_bin.bzl", "copy_to_bin")
+load("@aspect_bazel_lib//lib:copy_to_directory.bzl", "copy_to_directory")
+load("@aspect_rules_js//js:defs.bzl", "js_run_devserver")
+load("@aspect_rules_ts//ts:defs.bzl", "ts_project")
+load("@npm//:typescript/package_json.bzl", typescript_bin = "bin")
+load("@npm//:vite/package_json.bzl", vite_bin = "bin")
+load("@npm//:vitest/package_json.bzl", vitest_bin = "bin")
+load("//bazel:browser_test.bzl", "browser_test")
+load("//bazel:eslint.bzl", "eslint_test")
+
+# The config of Vite with the version of the build
+genrule(
+    name = "vite_config",
+    srcs = [
+        "vite.config.tpl.ts",
+        "@hub_version//:version.env",
+        "//:package.json",
+    ],
+    outs = ["vite.config.generated.mts"],
+    cmd = """
+        VERSION=$$(awk -F= '$$1=="HUB_VERSION_TEXT"{print $$2}' "$(location @hub_version//:version.env)")
+        COMMIT=$$(awk -F= '$$1=="HUB_VERSION_COMMIT"{print $$2}' "$(location @hub_version//:version.env)")
+        HYPERDB_WASM_VERSION=$$(awk -F'"' '/"hyperdb-wasm"/{print $$4; exit}' "$(location //:package.json)")
+
+        sed -e "s|@@HUB_VERSION@@|$${VERSION}|g" \\
+            -e "s|@@HUB_COMMIT@@|$${COMMIT}|g" \\
+            -e "s|@@HYPERDB_WASM_VERSION@@|$${HYPERDB_WASM_VERSION}|g" \\
+            $(location vite.config.tpl.ts) > $@
+    """,
+)
+
+_SOURCES = glob(
+    [
+        "src/**/*.css",
+        "src/**/*.ts",
+        "src/**/*.tsx",
+    ],
+    exclude = [
+        "src/**/*.test.ts",
+        "src/**/*.test.tsx",
+    ],
+)
+
+copy_to_bin(
+    name = "srcs",
+    srcs = _SOURCES + [
+        "entrypoints/index.html",
+        "static/config.json",
+    ],
+)
+
+# The registry that the browser test reads in place of R2, and the dev server under /registry/, see //tools/registry_fixture
+copy_to_bin(
+    name = "registry_fixture",
+    srcs = glob(["test/registry/**/*.parquet"]),
+)
+
+# favicon.svg, favicon.ico and apple-touch-icon.png of //misc/logo at static/favicons, entrypoints/index.html links them
+# with ../static/favicons like the sources. Vite fingerprints them into static/assets.
+copy_to_directory(
+    name = "favicons",
+    srcs = ["//misc/logo:favicons"],
+    out = "static/favicons",
+    replace_prefixes = {"misc/logo": ""},
+)
+
+typescript_bin.tsc_binary(
+    name = "_tsc_bin",
+    visibility = ["//visibility:private"],
+)
+
+# The type check of the sources and their tests
+ts_project(
+    name = "tsc",
+    srcs = glob([
+        "src/**/*.ts",
+        "src/**/*.tsx",
+        "types/**/*.d.ts",
+    ]),
+    no_emit = True,
+    tsc = ":_tsc_bin",
+    tsc_worker = ":_tsc_bin",
+    tsconfig = "tsconfig.bazel.json",
+    validate = False,
+    validator = ":_tsc_bin",
+    deps = ["//:node_modules"],
+)
+
+_VITE_DEPS = [
+    ":favicons",
+    ":srcs",
+    ":vite_config",
+    "//:node_modules/@akohn/dashql-react",
+    "//:node_modules/@vitejs/plugin-react",
+    "//:node_modules/apache-arrow",
+    "//:node_modules/hyperdb-wasm",
+    "//:node_modules/react",
+    "//:node_modules/react-dom",
+    "//:node_modules/react-router-dom",
+    "//:node_modules/vite",
+    "//:node_modules/vite-plugin-checker",
+]
+
+vite_bin.vite(
+    name = "pages_vite",
+    srcs = _VITE_DEPS,
+    args = [
+        "build",
+        "--config",
+        "vite.config.generated.mts",
+        "--mode",
+        "pages",
+        "--outDir",
+        "../pages",
+    ],
+    chdir = package_name(),
+    out_dirs = ["pages"],
+)
+
+# The site of Cloudflare Pages, see .github/workflows/pages.yml. _headers isolates the pages and serves the WebAssembly
+# of HyperDB with Content-Encoding: br, see README.md.
+copy_to_directory(
+    name = "pages",
+    srcs = [
+        "_headers",
+        ":pages_vite",
+        "//:LICENSE",
+        "//:NOTICE",
+        "static/config.json",
+    ],
+    out = "pages_deploy",
+    # The paths are relative to the package
+    replace_prefixes = {
+        "pages": "",
+    },
+    visibility = ["//visibility:public"],
+)
+
+# The unit tests of the modules without a browser
+vitest_bin.vitest_test(
+    name = "test",
+    size = "small",
+    args = [
+        "run",
+        "--config",
+        "vitest.config.mjs",
+    ],
+    chdir = package_name(),
+    data = glob(["src/**/*.ts"]) + [
+        "vitest.config.mjs",
+        "//:node_modules/vitest",
+    ],
+)
+
+copy_to_bin(
+    name = "browser_test_files",
+    srcs = [
+        "test/browser_page_tests.mjs",
+        "test/browser_test_driver.mjs",
+        "test/static_server.mjs",
+    ],
+)
+
+# The pages in Chromium, served like Cloudflare Pages serves them, with the fixture of the registry served like R2
+browser_test(
+    name = "test_chromium",
+    bundle = ":pages",
+    data = [
+        ":browser_test_files",
+        ":registry_fixture",
+    ],
+    entry_point = "test/browser_test_driver.mjs",
+    env = {"HUB_REGISTRY_FIXTURE": package_name() + "/test/registry"},
+)
+
+vite_bin.vite_binary(
+    name = "_vite_bin",
+    visibility = ["//visibility:private"],
+)
+
+# The dev server on http://localhost:9203 with the registry fixture: `pnpm dev`, which runs it under ibazel in an
+# output base of its own
+js_run_devserver(
+    name = "dev",
+    args = [
+        "--config",
+        "vite.config.generated.mts",
+    ],
+    chdir = package_name(),
+    data = _VITE_DEPS + glob(["types/**/*.d.ts"]) + [
+        ":registry_fixture",
+        "tsconfig.bazel.json",
+        "//:node_modules",
+    ],
+    tool = ":_vite_bin",
+)
+
+eslint_test()

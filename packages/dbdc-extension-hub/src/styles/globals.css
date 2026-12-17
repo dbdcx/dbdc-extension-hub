@@ -1,0 +1,55 @@
+/* The global styles of the hub, those of DBDC Studio (src/styles/globals.css there) without its desktop hosts */
+
+/* The color scheme follows the OS, unless the toggle of the bar at the top pins it */
+:root {
+    color-scheme: light dark;
+}
+:root[data-color-scheme="light"] {
+    color-scheme: light;
+}
+:root[data-color-scheme="dark"] {
+    color-scheme: dark;
+}
+
+:root {
+    font-family: var(--font_family);
+    color: var(--color_fg);
+    font-variant-ligatures: no-contextual;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* No focus rings unless a component asks for one. The selector has no specificity, a rule of a component wins over it. */
+:where(:focus, :focus-visible) {
+    outline: none;
+}
+
+button {
+    color: inherit;
+}
+
+html {
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+}
+
+body {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+#root {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    margin: 0;
+}

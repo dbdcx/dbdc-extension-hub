@@ -1,0 +1,15 @@
+/bazel-*
+/external
+
+.idea
+.DS_Store
+node_modules
+/.cache
+/.vscode
+/.bazelrc.user
+
+/.claude/settings.local.json
+/.claude/worktrees
+
+/.local
+/dist

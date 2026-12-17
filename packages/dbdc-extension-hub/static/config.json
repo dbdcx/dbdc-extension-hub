@@ -1,0 +1,6 @@
+{
+    "registry": {
+        "url": "https://extensions.dbdcx.dev/",
+        "repository": "dbdcx/dbdc-extension-registry"
+    }
+}

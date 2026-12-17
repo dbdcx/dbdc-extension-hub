@@ -1,0 +1,31 @@
+DBDC Extension Hub — Third-Party Notices
+========================================
+
+The DBDC Extension Hub is licensed under the Mozilla Public License 2.0 (see LICENSE).
+
+It is built like DashQL (https://github.com/ankoh/dashql, MPL-2.0) and DBDC Studio, and bundles the npm packages
+@akohn/dashql-react (MPL-2.0) and hyperdb-wasm, which carry their own notices in their packages.
+
+Code copied from DBDC Studio
+----------------------------
+
+The project setup (MODULE.bazel, .bazelrc, eslint.config.mjs, bazel/eslint.bzl, bazel/eslint_fix.mjs,
+bazel/playwright.bzl, bazel/versioning.bzl, bazel/downloader.cfg) and packages/dbdc-extension-hub/vite.config.tpl.ts
+adapt those of DBDC Studio at commit 0782484. packages/dbdc-extension-hub/src/pages/page.tsx and page.module.css
+adapt src/service/service_page.tsx and service_page.module.css of DBDC Studio, src/app/navbar.tsx and
+navbar.module.css adapt its src/app/navbar.tsx and its stylesheet, src/app/backdrop.module.css and
+src/styles/globals.css are its files of the same names. misc/logo holds the favicons of DBDC Studio.
+
+Code copied from DashQL
+-----------------------
+
+packages/dbdc-extension-hub/_headers adapts packages/dashql-app/_headers of DashQL, and readHeaderRules of
+packages/dbdc-extension-hub/test/static_server.mjs is the function of the same name of
+packages/dashql-app/test/static_server.mjs.
+
+The copied code stays under the Mozilla Public License 2.0.
+
+Fonts and icons
+---------------
+
+Instrument Sans and JetBrains Mono (SIL Open Font License 1.1) and the symbol atlas come with @akohn/dashql-react.

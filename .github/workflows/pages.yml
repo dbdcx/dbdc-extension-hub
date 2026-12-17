@@ -1,0 +1,92 @@
+name: Pages
+
+# Builds and tests the hub on every pull request and push, and deploys main to Cloudflare Pages, like DashQL: the site
+# is the bundle //packages/dbdc-extension-hub:pages, which wrangler uploads to the Direct Upload project
+# dbdc-extension-hub. Its _headers isolates the pages and serves the WebAssembly of HyperDB with Content-Encoding: br.
+# The secrets CLOUDFLARE_PAGES_API_TOKEN and CLOUDFLARE_PAGES_ACCOUNT_ID are the token (Cloudflare Pages, Edit) and
+# the account, see Setup of README.md.
+on:
+    push:
+        branches:
+            - 'main'
+    pull_request:
+        branches:
+            - 'main'
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+# One run of a ref at a time, a newer push replaces a running one
+concurrency:
+    group: pages-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    build:
+        name: Build
+        runs-on: ubuntu-latest
+        steps:
+            # The tags for the version of the build (bazel/versioning.bzl)
+            - uses: actions/checkout@v7
+              with:
+                  fetch-depth: 0
+
+            - uses: bazel-contrib/setup-bazel@0.15.0
+              with:
+                  bazelisk-cache: true
+                  disk-cache: ${{ github.workflow }}
+                  repository-cache: true
+
+            - name: Build
+              run: bazel build --config=release //...
+
+            # The unit tests, ESLint, the type check, and the pages in Chromium as Cloudflare Pages serves them
+            - name: Test
+              run: bazel test --config=release //...
+
+            # The symlinks of Bazel resolved, so that the upload holds the files
+            - name: Assemble the site
+              if: github.event_name != 'pull_request'
+              run: |
+                  site="$RUNNER_TEMP/site"
+                  mkdir -p "$site"
+                  cp -RL bazel-bin/packages/dbdc-extension-hub/pages_deploy/. "$site/"
+                  ls -la "$site" "$site/static/assets"
+
+            - uses: actions/upload-artifact@v7
+              if: github.event_name != 'pull_request'
+              with:
+                  name: dbdc_extension_hub_pages
+                  path: ${{ runner.temp }}/site
+                  include-hidden-files: true
+                  if-no-files-found: error
+                  retention-days: 7
+
+    deploy:
+        name: Deploy
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        needs: build
+        runs-on: ubuntu-latest
+        permissions:
+            contents: read
+            deployments: write
+        environment:
+            name: cloudflare-pages
+            url: ${{ steps.deployment.outputs.deployment-url }}
+        steps:
+            - uses: actions/download-artifact@v8
+              with:
+                  name: dbdc_extension_hub_pages
+                  path: ${{ runner.temp }}/site
+
+            - name: Deploy the site
+              id: deployment
+              uses: cloudflare/wrangler-action@v4
+              with:
+                  apiToken: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN }}
+                  accountId: ${{ secrets.CLOUDFLARE_PAGES_ACCOUNT_ID }}
+                  workingDirectory: ${{ runner.temp }}
+                  packageManager: npm
+                  command: pages deploy ${{ runner.temp }}/site --project-name=dbdc-extension-hub --branch=main --commit-hash=${{ github.sha }}
+                  gitHubToken: ${{ secrets.GITHUB_TOKEN }}

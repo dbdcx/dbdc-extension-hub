@@ -1,0 +1,96 @@
+/* The page of an extension, on the sections and tables of page.module.css */
+
+.title_name {
+    flex-shrink: 0;
+    color: var(--color_fg_muted);
+    font-family: var(--font_family_mono);
+    font-size: var(--font_size_caption);
+}
+
+.mono_tag {
+    flex-shrink: 0;
+    font-family: var(--font_family_mono);
+}
+
+.mono {
+    font-family: var(--font_family_mono);
+    font-size: var(--font_size_caption);
+}
+
+.text {
+    margin: 0 0 8px;
+    line-height: 1.5;
+}
+
+.text:last-child {
+    margin-bottom: 0;
+}
+
+.text code,
+.caption code {
+    font-family: var(--font_family_mono);
+}
+
+.caption {
+    margin: 0 0 10px;
+    color: var(--color_fg_muted);
+    font-size: var(--font_size_caption);
+}
+
+.link {
+    color: var(--color_accent_fg);
+    text-decoration: none;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+.digest {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* The statements of an example, selectable, with a button to copy them */
+.code {
+    position: relative;
+    border: 1px solid var(--color_border_muted);
+    border-radius: var(--border_radius);
+    background: var(--color_bg_subtle);
+}
+
+.code_actions {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+}
+
+.code_text {
+    margin: 0;
+    padding: 12px 40px 12px 14px;
+    overflow-x: auto;
+    font-family: var(--font_family_mono);
+    font-size: var(--font_size_caption);
+    line-height: 1.6;
+    user-select: text;
+}
+
+.skeleton {
+    height: 120px;
+}
+
+.error {
+    margin: 0;
+    white-space: pre-wrap;
+    font-family: var(--font_family_mono);
+    font-size: var(--font_size_caption);
+    color: var(--color_danger_fg);
+}
+
+/* A phone keeps the title and the tag of the build, the name of the extension is in the overview */
+@media only screen and (max-width: 839px) {
+    .title_name {
+        display: none;
+    }
+}

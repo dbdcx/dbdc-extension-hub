@@ -1,0 +1,33 @@
+.placeholder {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.line {
+    height: 12px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--color_bg_hover) 0%, var(--color_bg_selected) 50%, var(--color_bg_hover) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s ease-in-out infinite;
+}
+
+.line:first-child {
+    width: 40%;
+    height: 16px;
+}
+
+.line:last-child {
+    width: 70%;
+}
+
+@keyframes shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .line {
+        animation: none;
+    }
+}

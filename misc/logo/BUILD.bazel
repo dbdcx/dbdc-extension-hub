@@ -1,0 +1,11 @@
+# The favicons of the hub, those of DBDC Studio: favicon.svg is its misc/logo/favicon.svg, favicon.ico and
+# apple-touch-icon.png are the outputs of its //misc/logo:favicons, see README.md
+filegroup(
+    name = "favicons",
+    srcs = [
+        "apple-touch-icon.png",
+        "favicon.ico",
+        "favicon.svg",
+    ],
+    visibility = ["//packages/dbdc-extension-hub:__pkg__"],
+)

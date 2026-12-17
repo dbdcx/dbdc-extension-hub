@@ -1,0 +1,33 @@
+# The headers of the site on Cloudflare Pages, like packages/dashql-app/_headers of DashQL. The browser test
+# (test/static_server.mjs) serves the bundle with the same rules.
+
+# COOP and COEP isolate the page: HyperDB needs the SharedArrayBuffer of its threads. The registry on another origin
+# answers with CORS, which COEP accepts.
+/*
+  Cross-Origin-Embedder-Policy: require-corp
+  Cross-Origin-Opener-Policy: same-origin
+
+# hyperdb-wasm ships its module compressed with Brotli, the raw file is above the 25 MiB limit of Pages. Vite inserts
+# the hash before the .br (hub-check-wasm of vite.config.tpl.ts checks the path). The browser decompresses it before
+# fetch() and WebAssembly.instantiateStreaming() see it.
+/static/assets/hyperdb-wasm.wasm.*.br
+  Content-Encoding: br
+  Content-Type: application/wasm
+
+# Vite fingerprints these files, their URLs change with their contents. static/config.json is mutable and keeps the
+# default of Pages (max-age=0, must-revalidate).
+/static/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/static/css/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/static/js/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# The entrypoint must be revalidated before reuse
+/
+  Cache-Control: public, max-age=0, must-revalidate
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate

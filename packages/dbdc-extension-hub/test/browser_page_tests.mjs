@@ -1,0 +1,144 @@
+// The tests of the pages in a browser: the bundle as Cloudflare Pages serves it, the registry fixture as R2 serves it.
+// Every test gets a fresh context.
+
+const TIMEOUT = 120_000;
+
+/// Wait until `read` returns the expected value: React Router renders a navigation in a transition, after the click
+async function expectEqual(read, expected, what, timeout = 10_000) {
+    const deadline = performance.now() + timeout;
+    let actual;
+    for (;;) {
+        actual = typeof read === 'function' ? await read() : read;
+        if (JSON.stringify(actual) === JSON.stringify(expected)) return;
+        if (performance.now() > deadline) break;
+        await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    throw new Error(`${what}: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+}
+
+/// A reader of the texts of the elements of a selector
+function texts(page, selector) {
+    return () => page.locator(selector).evaluateAll(elements => elements.map(element => element.textContent.trim()));
+}
+
+/// A reader of the extensions of the cards
+function cards(page) {
+    return () => page.locator('[data-extension]').evaluateAll(elements => elements.map(element => element.dataset.extension));
+}
+
+/// The tests by name, each with a fresh page of the site with the registry of the fixture
+const TESTS = {
+    async 'isolates the page with the headers of the site'({ page, open }) {
+        await open('#/');
+        await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
+        const isolated = await page.evaluate(() => globalThis.crossOriginIsolated);
+        await expectEqual(isolated, true, 'the isolation of the page');
+    },
+
+    async 'lists the extensions of the registry'({ page, open }) {
+        await open('#/');
+        await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
+        await expectEqual(cards(page),
+            ['dbdcx-excel', 'dbdcx-snowflake', 'dbdcx-tpch'], 'the cards');
+        await expectEqual(texts(page, '[data-extension="dbdcx-tpch"] [data-channel]'), ['v0.0.1', 'main 913e8df'], 'the channels of dbdcx-tpch');
+        await expectEqual(await page.locator('[data-stat]').count(), 0, 'no tiles of statistics');
+    },
+
+    async 'searches and filters the extensions'({ page, open }) {
+        await open('#/');
+        await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
+        await page.fill('[data-testid="extension-search"] input, input[data-testid="extension-search"]', 'snow');
+        await expectEqual(cards(page),
+            ['dbdcx-snowflake'], 'the cards of the search');
+        await page.fill('[data-testid="extension-search"] input, input[data-testid="extension-search"]', '');
+        await page.getByRole('button', { name: 'Main', exact: true }).click();
+        await expectEqual(cards(page),
+            ['dbdcx-tpch'], 'the extensions with builds of main');
+    },
+
+    async 'shows an extension with its functions, examples and builds'({ page, open }) {
+        await open('#/');
+        await page.waitForSelector('[data-extension="dbdcx-tpch"]', { timeout: TIMEOUT });
+        await page.click('[data-extension="dbdcx-tpch"]');
+        await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
+        await expectEqual(texts(page, 'h1'), ['TPC-H'], 'the title');
+        await expectEqual(texts(page, '[data-page-tab="functions"] span'), ['8'], 'the number of functions');
+
+        await page.click('[data-page-tab="functions"]');
+        await expectEqual(async () => (await texts(page, '[data-testid="functions"] tbody tr td:first-child')()).includes('tpch_lineitem'),
+            true, 'the function tpch_lineitem');
+        await expectEqual(async () => (await texts(page, '[data-testid="functions"] tbody tr')()).length, 8, 'the number of functions');
+
+        await page.click('[data-page-tab="examples"]');
+        await expectEqual(texts(page, '[data-testid="example"] pre'), ['CREATE TABLE lineitem AS SELECT * FROM tpch_lineitem(1);'], 'the statements of the example');
+
+        await page.click('[data-page-tab="builds"]');
+        await expectEqual(texts(page, '[data-testid="builds"] tbody [data-channel]'), ['v0.0.1', 'v0.0.0', 'main 913e8df'], 'the builds');
+        await page.click('[data-testid="builds"] tbody tr:nth-child(2)');
+        await page.waitForSelector('[data-testid="about"]');
+        await expectEqual(texts(page, 'header [data-channel]'), ['v0.0.0'], 'the build of a row');
+
+        await page.locator('[data-testid="channel-control"] button', { hasText: 'Main' }).click();
+        await expectEqual(texts(page, 'header [data-channel]'), ['main 913e8df'], 'the build of main');
+    },
+
+    async 'shows the latest release that is no pre-release, and the settings'({ page, open }) {
+        await open('#/extensions/dbdcx-snowflake');
+        await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
+        await expectEqual(texts(page, 'header [data-channel]'), ['v0.0.1'], 'the latest release');
+        await page.click('[data-page-tab="settings"]');
+        await expectEqual(texts(page, '[data-testid="settings"] tbody tr td:first-child'), ['account_url', 'user', 'token', 'warehouse', 'database', 'schema', 'role'], 'the settings');
+    },
+
+    async 'shows the query of HyperDB'({ page, open }) {
+        await open('#/');
+        await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
+        await page.getByRole('button', { name: 'Query' }).click();
+        await expectEqual(async () => (await texts(page, '[data-testid="query-info"] pre')())[0]?.includes('dashql-extensions.parquet'),
+            true, 'the query of the extensions');
+    },
+
+    async 'says that an extension is unknown'({ page, open }) {
+        await open('#/extensions/dbdcx-nothing');
+        await page.waitForSelector('[data-testid="unknown-extension"]', { timeout: TIMEOUT });
+    },
+
+    async 'says that the page has no registry'({ page, openWithoutRegistry }) {
+        await openWithoutRegistry('#/');
+        await page.waitForSelector('[data-testid="setup-unconfigured"]', { timeout: TIMEOUT });
+    },
+};
+
+/// Run the tests, `newContext` makes a context of the browser. Resolves to the failures and the durations.
+export async function runPageTests(newContext, site, registry, only) {
+    const failures = [];
+    const durations = {};
+    const failed = new Set();
+    const names = Object.keys(TESTS).filter(name => only == null || only.some(part => name.includes(part)));
+    for (const name of names) {
+        const context = await newContext();
+        const page = await context.newPage();
+        const errors = [];
+        page.on('pageerror', error => errors.push(error.message));
+        const open = async hash => {
+            await page.goto(`${site}/?registry=${encodeURIComponent(`${registry}/`)}${hash}`);
+        };
+        // An empty parameter overrides the registry of static/config.json
+        const openWithoutRegistry = async hash => {
+            await page.goto(`${site}/?registry=${hash}`);
+        };
+        const started = performance.now();
+        try {
+            await TESTS[name]({ page, open, openWithoutRegistry });
+            if (errors.length > 0) throw new Error(`errors of the page: ${errors.join('\n')}`);
+        } catch (error) {
+            failed.add(name);
+            const setup = await page.locator('[data-testid^="setup-"]').allTextContents().catch(() => []);
+            failures.push(`${name}: ${error.stack ?? error}${setup.length > 0 ? `\nthe setup: ${setup.join('\n')}` : ''}`);
+        } finally {
+            durations[name] = (performance.now() - started) / 1000;
+            await context.close();
+        }
+    }
+    return { failures, durations, failed, total: names.length };
+}
