@@ -30,7 +30,15 @@
     outline-offset: 1px;
 }
 
+/* The logo left of the title and the name */
 .card_header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+
+.card_heading {
     display: flex;
     flex-direction: column;
     gap: 2px;

@@ -10,7 +10,8 @@ the Parquet files that the registry publishes to R2 over HTTP:
 
 ```sql
 -- The list: a row of every channel of an extension with its latest build
-SELECT name, channel, repository, version, "commit", title, description, versions_file, versions, published
+SELECT name, channel, repository, version, "commit", title, description, versions_file, versions, published,
+    logo_light_theme, logo_dark_theme
 FROM external('https://<registry>/dashql-extensions.parquet', format => 'parquet')
 
 -- An extension: a row of every build with its manifest and its files
@@ -19,6 +20,11 @@ SELECT * FROM external('https://<registry>/extensions/<name>/dashql-extension-ve
 
 The schemas are those of `registry.py` of the registry (its `README.md`). The button Query of a page shows the SQL that
 it ran.
+
+An extension shows its logo left of its title: the image of its build for the color scheme of the page, which the
+registry publishes next to the files, or the initial of its title without one. The images come from the registry, so
+the Content-Security-Policy of `entrypoints/index.html` allows images of any `http:` and `https:` origin, like the
+Parquet files, and they load in CORS mode, which the cross-origin isolation of the page needs.
 
 ## Layout
 
@@ -101,9 +107,9 @@ domains only of its own Cloudflare account, and `dbdc.studio` is in another one.
 
 - **Requests.** `GET`, `HEAD` and `OPTIONS` go on unchanged but for the host, so ranges and the caching headers of R2
   work as before; other methods get `405`. The paths in the Parquet files are relative, so they hold under any domain.
-- **CORS.** The bucket answers for the origins that it lists. The hub on Cloudflare Pages,
-  `https://dbdc-extension-hub.pages.dev`, is not one of them, so the Worker answers for it with the rules of the bucket
-  (`HUBS` of `worker.mjs`).
+- **CORS.** The bucket answers, for the origins that it lists, among them the hub on Cloudflare Pages,
+  `https://dbdc-extension-hub.pages.dev`. A new origin of the hub goes into that list (Setup of the registry's
+  `README.md`).
 - **Deploying.** wrangler deploys it into the account of the zone `dbdc.studio`, which creates the custom domain and its
   certificate. The account is not in `wrangler.toml`, as the repository is public:
 

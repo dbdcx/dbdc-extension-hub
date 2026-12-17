@@ -10,6 +10,7 @@ import { TextInput } from '@akohn/dashql-react/components/text_input';
 
 import { useExtensions, useRegistrySetup } from '../registry/registry_provider.js';
 import { matchesSearch, shortCommit, type Channel, type Extension } from '../registry/registry_rows.js';
+import { ExtensionLogo } from './extension_logo.js';
 import { formatAgo, formatDate } from './format.js';
 import { Page, Section, Toolbar } from './page.js';
 import { QueryInfo } from './query_info.js';
@@ -31,8 +32,11 @@ function ExtensionCard(props: { extension: Extension }): React.ReactElement {
     return (
         <Link to={extensionPath(extension.name)} className={styles.card} data-extension={extension.name}>
             <div className={styles.card_header}>
-                <h2 className={styles.card_title}>{extension.title}</h2>
-                <span className={styles.card_name}>{extension.name}</span>
+                <ExtensionLogo logo={extension.logo} title={extension.title} size={36} />
+                <div className={styles.card_heading}>
+                    <h2 className={styles.card_title}>{extension.title}</h2>
+                    <span className={styles.card_name}>{extension.name}</span>
+                </div>
             </div>
             <p className={styles.card_description}>{extension.description}</p>
             <div className={styles.card_footer}>

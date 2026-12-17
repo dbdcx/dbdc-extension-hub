@@ -20,6 +20,7 @@ import {
     type ExtensionExample,
 } from '../registry/registry_rows.js';
 import { CopyButton } from './copy_button.js';
+import { ExtensionLogo } from './extension_logo.js';
 import { formatAgo, formatDateTime } from './format.js';
 import { KeyValueList, Page, ResponsiveTable, Section, type Tab } from './page.js';
 import { QueryInfo } from './query_info.js';
@@ -312,6 +313,7 @@ export function ExtensionPage(): React.ReactElement {
             id="extension"
             back={{ label: 'Extensions', onClick: () => navigate('/') }}
             title={build?.title ?? extension?.title ?? name}
+            icon={extension != null && <ExtensionLogo logo={build != null ? build.logo : extension.logo} title={build?.title ?? extension.title} size={28} />}
             badges={(
                 <>
                     {extension != null && <span className={styles.title_name}>{extension.name}</span>}

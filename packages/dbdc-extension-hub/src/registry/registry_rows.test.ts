@@ -7,6 +7,7 @@ import {
     formatBytes,
     groupExtensions,
     isPreRelease,
+    logoImage,
     matchesSearch,
     readExtensionBuild,
     readExtensionChannel,
@@ -83,6 +84,18 @@ describe('the extensions', () => {
         expect(extensions[1].title).toBe('TPC-H');
     });
 
+    it('takes the logo of the first channel that has one', () => {
+        const logo = { logo_light_theme: 'extensions/dbdcx-tpch/main/913e8df/logo-light-theme.svg', logo_dark_theme: null };
+        const [extension] = groupExtensions([
+            readExtensionChannel({ ...channelRow('dbdcx-tpch', 'main'), ...logo }),
+            readExtensionChannel({ ...channelRow('dbdcx-tpch', 'release'), logo_light_theme: null, logo_dark_theme: null }),
+        ]);
+        expect(extension.channels[0].logo).toBeNull();
+        expect(extension.logo).toEqual({ lightTheme: logo.logo_light_theme, darkTheme: null });
+        // A row of a registry from before the logo has no columns of it
+        expect(readExtensionChannel(channelRow('dbdcx-excel', 'release')).logo).toBeNull();
+    });
+
     it('matches every word of a search', () => {
         const [extension] = groupExtensions([readExtensionChannel(channelRow('dbdcx-snowflake', 'release', 'Snowflake'))]);
         expect(matchesSearch(extension, 'snow')).toBe(true);
@@ -100,6 +113,15 @@ describe('the builds', () => {
         expect(build.examples[0].kind).toBeNull();
         expect(build.files).toHaveLength(1);
         expect(build.files[0]).toMatchObject({ target: 'wasm32-wasip1', size: 1840220 });
+    });
+
+    it('reads the logo of a build, the image for a light theme also for a dark one if it has none', () => {
+        const build = readExtensionBuild(buildRow({ logo_light_theme: 'light.svg', logo_dark_theme: 'dark.png' }));
+        expect(build.logo).toEqual({ lightTheme: 'light.svg', darkTheme: 'dark.png' });
+        expect(logoImage(build.logo!, 'light')).toBe('light.svg');
+        expect(logoImage(build.logo!, 'dark')).toBe('dark.png');
+        expect(logoImage({ lightTheme: 'light.svg', darkTheme: null }, 'dark')).toBe('light.svg');
+        expect(readExtensionBuild(buildRow()).logo).toBeNull();
     });
 
     it('keeps the well-formed items of the JSON of a manifest', () => {

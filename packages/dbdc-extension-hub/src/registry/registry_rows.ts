@@ -28,6 +28,8 @@ export interface ExtensionChannel {
     /// The number of builds in the channel
     versions: number;
     published: Date;
+    /// Of the latest build
+    logo: ExtensionLogo | null;
 }
 
 /// An extension with its channels, the latest release first
@@ -38,6 +40,8 @@ export interface Extension {
     title: string;
     description: string;
     versionsFile: string;
+    /// Of the first channel whose latest build has one
+    logo: ExtensionLogo | null;
     channels: ExtensionChannel[];
 }
 
@@ -60,6 +64,13 @@ export interface ExtensionExample {
     /// Only if a scalar and a table function have the name of the function
     kind: string | null;
     statements: string[];
+}
+
+/// The logo of a build: the paths of its images in the registry, SVG or PNG
+export interface ExtensionLogo {
+    lightTheme: string;
+    /// Absent: the image for a light theme is shown in a dark one too
+    darkTheme: string | null;
 }
 
 /// The file of a target of a build
@@ -89,6 +100,7 @@ export interface ExtensionBuild {
     functions: ExtensionFunction[];
     examples: ExtensionExample[];
     files: ExtensionFile[];
+    logo: ExtensionLogo | null;
 }
 
 type Row = Record<string, unknown>;
@@ -137,6 +149,7 @@ export function readExtensionChannel(row: Row): ExtensionChannel {
         versionsFile: text(row, 'versions_file'),
         versions: optionalNumber(row, 'versions') ?? 0,
         published: timestamp(row, 'published'),
+        logo: readLogo(row),
     };
 }
 
@@ -157,6 +170,7 @@ export function groupExtensions(rows: ExtensionChannel[]): Extension[] {
                 title: first.title,
                 description: first.description,
                 versionsFile: first.versionsFile,
+                logo: channels.find(channel => channel.logo != null)?.logo ?? null,
                 channels,
             };
         });
@@ -220,6 +234,17 @@ export function readFiles(row: Row): ExtensionFile[] {
     });
 }
 
+/// The logo of a row, the columns logo_light_theme and logo_dark_theme, null without one
+export function readLogo(row: Row): ExtensionLogo | null {
+    const lightTheme = optionalText(row, 'logo_light_theme');
+    return lightTheme == null ? null : { lightTheme, darkTheme: optionalText(row, 'logo_dark_theme') };
+}
+
+/// The image of a logo for a color scheme
+export function logoImage(logo: ExtensionLogo, scheme: 'light' | 'dark'): string {
+    return scheme === 'dark' ? logo.darkTheme ?? logo.lightTheme : logo.lightTheme;
+}
+
 /// A row of dashql-extension-versions.parquet
 export function readExtensionBuild(row: Row): ExtensionBuild {
     return {
@@ -236,6 +261,7 @@ export function readExtensionBuild(row: Row): ExtensionBuild {
         functions: readFunctions(row.functions),
         examples: readExamples(row.examples),
         files: readFiles(row),
+        logo: readLogo(row),
     };
 }
 
@@ -307,7 +333,8 @@ export function registryUrl(root: URL, file: string): URL {
 export function extensionsQuery(root: URL): string {
     const url = registryUrl(root, 'dashql-extensions.parquet');
     return [
-        'SELECT name, channel, repository, version, "commit", title, description, versions_file, versions, published',
+        'SELECT name, channel, repository, version, "commit", title, description, versions_file, versions, published,',
+        '    logo_light_theme, logo_dark_theme',
         `FROM external(${sqlString(url.href)}, format => 'parquet')`,
         "ORDER BY name, CASE channel WHEN 'release' THEN 0 ELSE 1 END",
     ].join('\n');

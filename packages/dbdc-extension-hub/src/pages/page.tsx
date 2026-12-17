@@ -57,6 +57,8 @@ interface PageProps {
     /// The id of the page, `data-page` of its root
     id: string;
     title: React.ReactNode;
+    /// Left of the title, e.g. a logo
+    icon?: React.ReactNode;
     /// Next to the title, e.g. tags
     badges?: React.ReactNode;
     description: React.ReactNode;
@@ -82,6 +84,7 @@ export function Page(props: PageProps): React.ReactElement {
                             </button>
                         )}
                         <div className={styles.title_row}>
+                            {props.icon}
                             <h1 className={styles.title}>{props.title}</h1>
                             {props.badges}
                         </div>

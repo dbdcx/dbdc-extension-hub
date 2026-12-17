@@ -82,6 +82,31 @@ const TESTS = {
         await expectEqual(texts(page, 'header [data-channel]'), ['main 913e8df'], 'the build of main');
     },
 
+    async 'shows the logos of the extensions for the color scheme'({ page, open }) {
+        // The logo of a card: the path of its image, whether it loaded, or the initial of a card without one
+        const logo = name => () => page.locator(`[data-extension="${name}"] [data-logo]`).evaluate(element =>
+            element.tagName === 'IMG'
+                ? [element.dataset.logo.split('/').pop(), element.complete && element.naturalWidth > 0]
+                : ['initial', element.textContent]);
+        await open('#/');
+        await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
+        await expectEqual(logo('dbdcx-tpch'), ['logo-light-theme.svg', true], 'the logo of dbdcx-tpch');
+        await expectEqual(logo('dbdcx-excel'), ['logo-light-theme.svg', true], 'the logo of dbdcx-excel');
+        await expectEqual(logo('dbdcx-snowflake'), ['initial', 'S'], 'dbdcx-snowflake without a logo');
+
+        await page.click('[data-testid="color-scheme-toggle"]');
+        await expectEqual(logo('dbdcx-tpch'), ['logo-dark-theme.svg', true], 'the logo of dbdcx-tpch in the dark');
+        await expectEqual(logo('dbdcx-excel'), ['logo-light-theme.svg', true], 'dbdcx-excel without one for the dark');
+
+        // The page of an extension shows the logo of its build: the release has none, the build of main has one
+        await page.click('[data-extension="dbdcx-tpch"]');
+        await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
+        const header = () => page.locator('header [data-logo]').evaluate(element => element.dataset.logo.split('/').pop() || element.textContent);
+        await expectEqual(header, 'T', 'the logo of the release');
+        await page.locator('[data-testid="channel-control"] button', { hasText: 'Main' }).click();
+        await expectEqual(header, 'logo-dark-theme.svg', 'the logo of the build of main');
+    },
+
     async 'shows the latest release that is no pre-release, and the settings'({ page, open }) {
         await open('#/extensions/dbdcx-snowflake');
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });

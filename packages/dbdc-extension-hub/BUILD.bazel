@@ -52,7 +52,10 @@ copy_to_bin(
 # The registry that the browser test reads in place of R2, and the dev server under /registry/, see //tools/registry_fixture
 copy_to_bin(
     name = "registry_fixture",
-    srcs = glob(["test/registry/**/*.parquet"]),
+    srcs = glob([
+        "test/registry/**/*.parquet",
+        "test/registry/**/*.svg",
+    ]),
 )
 
 # favicon.svg, favicon.ico and apple-touch-icon.png of //misc/logo at static/favicons, entrypoints/index.html links them

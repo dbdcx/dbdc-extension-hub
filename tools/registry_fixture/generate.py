@@ -11,10 +11,12 @@ browser test of the app read it in place of R2.
 
 The builds are those of the lists of the registry, plus an older release of dbdcx-tpch and a pre-release of
 dbdcx-snowflake, so that the pages show more than one build of a channel. The files are not in the fixture: the
-links to them lead nowhere.
+links to them lead nowhere. The images of the logos are, those of logos/: the build of main of dbdcx-tpch has a logo
+for both themes, the release 0.0.1 of dbdcx-excel one for a light theme only, and dbdcx-snowflake has none.
 """
 import datetime
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -24,6 +26,14 @@ import pyarrow.parquet as pq
 TARGETS = ("wasm32-wasip1", "wasm64-wasip1")
 CHANNELS = ("release", "main")
 DEFAULT = Path(__file__).resolve().parents[2] / "packages/dbdc-extension-hub/test/registry"
+LOGOS = Path(__file__).resolve().parent / "logos"
+THEMES = ("light_theme", "dark_theme")
+
+# The builds with a logo, by name and commit: the themes that it has an image for, logos/<name>-<theme>.svg
+LOGO_THEMES = {
+    ("dbdcx-tpch", "913e8df29b2dd3ea8e4e08e3e99f80dfe5fa63041df8177a34bd4099d635cbf1"): THEMES,
+    ("dbdcx-excel", "bee9c37ed253bf4e3008d565281f77e86a2e7bf0"): ("light_theme",),
+}
 
 MANIFESTS = {
     "dbdcx-excel": {
@@ -125,6 +135,7 @@ def versions_schema() -> pa.Schema:
                                                                    "commit", "contract", "title", "description")]
     fields.append(pa.field("published", pa.timestamp("ms", tz="UTC"), False))
     fields += [pa.field(column, pa.string(), False) for column in ("settings", "functions", "examples")]
+    fields += [pa.field(f"logo_{theme}", pa.string()) for theme in THEMES]
     for target in TARGETS:
         prefix = target.replace("-", "_")
         fields += [pa.field(f"{prefix}_file", pa.string()), pa.field(f"{prefix}_sha256", pa.string()),
@@ -136,6 +147,7 @@ def extensions_schema() -> pa.Schema:
     """The schema of extensions_parquet() of registry.py"""
     fields = [pa.field(column, pa.string(), False) for column in ("name", "channel", "repository", "version", "commit",
                                                                    "title", "description", "versions_file")]
+    fields += [pa.field(f"logo_{theme}", pa.string()) for theme in THEMES]
     fields += [pa.field("versions", pa.int32(), False), pa.field("published", pa.timestamp("ms", tz="UTC"), False)]
     return pa.schema(fields)
 
@@ -157,12 +169,22 @@ def main() -> None:
     rows: dict[str, list[dict]] = {name: [] for name in MANIFESTS}
     for name, channel, version, commit, sha256, size, published, source in BUILDS:
         manifest = MANIFESTS[name]
+        themes = LOGO_THEMES.get((name, commit), ())
         row = {
             "name": name, "channel": channel, "version": version, "repository": f"dbdcx/{name}", "commit": commit,
-            "contract": "0.1.0", "title": manifest["title"], "description": manifest["description"],
+            # A manifest has a logo from contract 0.2.0
+            "contract": "0.2.0" if themes else "0.1.0",
+            "title": manifest["title"], "description": manifest["description"],
             "published": datetime.datetime.fromisoformat(published).replace(tzinfo=datetime.UTC),
         }
         row |= {field: json.dumps(manifest[field], ensure_ascii=False) for field in ("settings", "functions", "examples")}
+        for theme in THEMES:
+            file = f"logo-{theme.replace('_', '-')}.svg"
+            image = f"extensions/{name}/{channel}/{commit}/{file}" if theme in themes else None
+            row[f"logo_{theme}"] = image
+            if image is not None:
+                (root / image).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(LOGOS / f"{name}-{file.removeprefix('logo-')}", root / image)
         for target in TARGETS:
             prefix = target.replace("-", "_")
             present = target == "wasm32-wasip1"
@@ -189,6 +211,7 @@ def main() -> None:
                 "name": name, "channel": channel, "repository": latest["repository"], "version": latest["version"],
                 "commit": latest["commit"], "title": latest["title"], "description": latest["description"],
                 "versions_file": versions_key(name), "versions": len(builds), "published": latest["published"],
+                **{f"logo_{theme}": latest[f"logo_{theme}"] for theme in THEMES},
             })
         path = root / versions_key(name)
         path.parent.mkdir(parents=True, exist_ok=True)
