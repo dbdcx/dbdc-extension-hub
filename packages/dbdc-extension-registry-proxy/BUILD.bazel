@@ -1,0 +1,14 @@
+load("@aspect_rules_js//js:defs.bzl", "js_test")
+load("//bazel:eslint.bzl", "eslint_test")
+
+# The Worker of extensions.dbdc.studio, which serves the registry under a domain of its own; wrangler deploys it, see
+# README.md
+
+js_test(
+    name = "unit_test",
+    size = "small",
+    data = ["worker.mjs"],
+    entry_point = "worker.test.mjs",
+)
+
+eslint_test()

@@ -1,0 +1,7 @@
+# The Worker of extensions.dbdc.studio, which serves the registry of extensions.dbdcx.dev (worker.mjs). Deploy it into
+# the Cloudflare account of the zone dbdc.studio, see README.md.
+name = "dbdc-extension-registry-proxy"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+workers_dev = false
+routes = [{ pattern = "extensions.dbdc.studio", custom_domain = true }]

@@ -26,6 +26,7 @@ it ran.
 | --- | --- |
 | `packages/dbdc-extension-hub` | The app: `src/registry` (HyperDB and the queries), `src/pages` (the list and the page of an extension), `src/app` (the chrome, the isolation of the page), `_headers` (the headers of Cloudflare Pages), `static/config.json` (the URL of the registry) |
 | `packages/dbdc-extension-hub/test` | The browser test, and `registry/`, a fixture of the registry for it and for the dev server |
+| `packages/dbdc-extension-registry-proxy` | The Worker of `extensions.dbdc.studio`, which serves the registry of `extensions.dbdcx.dev` (The Registry Under dbdc.studio) |
 | `tools/registry_fixture` | Writes the fixture with the schemas of `registry.py`: `uv run tools/registry_fixture/generate.py` |
 | `misc/logo` | The favicons of DBDC Studio |
 | `bazel` | The rules of ESLint, Playwright, the browser test and the version |
@@ -62,7 +63,7 @@ sets the two headers that HyperDB needs:
 The dev server and the browser test send the same headers. The fingerprinted files under `static/` are cached for a
 year, `index.html` and `static/config.json` are revalidated.
 
-`static/config.json` names the registry, `https://extensions.dbdcx.dev/`, where `dashql-extensions.parquet` is. The
+`static/config.json` names the registry, `https://extensions.dbdc.studio/`, where `dashql-extensions.parquet` is. The
 registry is another origin: it answers with CORS headers, which COEP accepts.
 
 The routes live in the hash (`#/extensions/dbdcx-tpch`) and the assets have relative paths, so the site works under any
@@ -90,3 +91,29 @@ ranges:
 ```
 https://<hub>/?registry=http://localhost:8080/#/
 ```
+
+## The Registry Under dbdc.studio
+
+The registry lives in the R2 bucket of `extensions.dbdcx.dev`, a domain that some networks still block, e.g. a Zscaler
+that has not allow-listed it yet. Until then, the hub reads it from `extensions.dbdc.studio`: the Worker of
+`packages/dbdc-extension-registry-proxy` passes every request on to `extensions.dbdcx.dev`. An R2 bucket takes custom
+domains only of its own Cloudflare account, and `dbdc.studio` is in another one.
+
+- **Requests.** `GET`, `HEAD` and `OPTIONS` go on unchanged but for the host, so ranges and the caching headers of R2
+  work as before; other methods get `405`. The paths in the Parquet files are relative, so they hold under any domain.
+- **CORS.** The bucket answers for the origins that it lists. The hub on Cloudflare Pages,
+  `https://dbdc-extension-hub.pages.dev`, is not one of them, so the Worker answers for it with the rules of the bucket
+  (`HUBS` of `worker.mjs`).
+- **Deploying.** wrangler deploys it into the account of the zone `dbdc.studio`, which creates the custom domain and its
+  certificate. The account is not in `wrangler.toml`, as the repository is public:
+
+  ```sh
+  cd packages/dbdc-extension-registry-proxy
+  CLOUDFLARE_ACCOUNT_ID=<the account of dbdc.studio> npx wrangler deploy
+  ```
+
+- **Checking.** `curl -I -H 'Origin: https://dbdc-extension-hub.pages.dev' -H 'Range: bytes=0-3'
+  https://extensions.dbdc.studio/dashql-extensions.parquet` answers `206` with `Access-Control-Allow-Origin`.
+
+When `dbdcx.dev` is allow-listed, `static/config.json` names `https://extensions.dbdcx.dev/` again, and `npx wrangler
+delete` removes the Worker and its domain.

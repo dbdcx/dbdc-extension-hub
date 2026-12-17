@@ -13,3 +13,6 @@ node_modules
 
 /.local
 /dist
+
+# The state of wrangler, of a deployment of the Worker of the registry
+.wrangler
