@@ -161,7 +161,7 @@ def precedence(version: str) -> tuple:
 
 
 def versions_key(name: str) -> str:
-    return f"extensions/{name}/dashql-extension-versions.parquet"
+    return f"extensions/{name}/dbdcx-extension-versions.parquet"
 
 
 def main() -> None:
@@ -216,7 +216,7 @@ def main() -> None:
         path = root / versions_key(name)
         path.parent.mkdir(parents=True, exist_ok=True)
         pq.write_table(pa.Table.from_pylist(ordered, schema=versions_schema()), path)
-    pq.write_table(pa.Table.from_pylist(extension_rows, schema=extensions_schema()), root / "dashql-extensions.parquet")
+    pq.write_table(pa.Table.from_pylist(extension_rows, schema=extensions_schema()), root / "dbdcx-extensions.parquet")
     print(f"{len(BUILDS)} builds of {len(rows)} extensions in {root}")
 
 

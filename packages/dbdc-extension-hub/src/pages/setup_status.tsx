@@ -34,7 +34,7 @@ export function SetupStatus(props: { setup: RegistrySetup }): React.ReactElement
                 <p className={styles.text}>
                     The config of this deployment names no registry. Set <code>registry.url</code> of{' '}
                     <code>static/config.json</code> to the public URL of the bucket of the registry, where{' '}
-                    <code>dashql-extensions.parquet</code> is, or open the hub with{' '}
+                    <code>dbdcx-extensions.parquet</code> is, or open the hub with{' '}
                     <code>?{REGISTRY_PARAMETER}=&lt;url&gt;</code>.
                 </p>
             </Section>

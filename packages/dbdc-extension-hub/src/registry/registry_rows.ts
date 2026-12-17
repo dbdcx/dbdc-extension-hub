@@ -1,7 +1,7 @@
 // The rows of the Parquet files of the registry (../dbdc-extension-registry, README.md there) as the hub shows them:
 //
-// - dashql-extensions.parquet has a row of every channel of an extension with builds in it, with its latest build.
-// - extensions/<name>/dashql-extension-versions.parquet has a row of every build of an extension, with its manifest:
+// - dbdcx-extensions.parquet has a row of every channel of an extension with builds in it, with its latest build.
+// - extensions/<name>/dbdcx-extension-versions.parquet has a row of every build of an extension, with its manifest:
 //   the settings, the functions and the examples as JSON, and the file of every target in R2.
 //
 // The functions here read the rows that HyperDB returns, as plain objects, and need no browser.
@@ -14,7 +14,7 @@ export type Channel = (typeof CHANNELS)[number];
 export const TARGETS = ['wasm32-wasip1', 'wasm64-wasip1'] as const;
 export type Target = (typeof TARGETS)[number];
 
-/// A row of dashql-extensions.parquet: a channel of an extension with its latest build
+/// A row of dbdcx-extensions.parquet: a channel of an extension with its latest build
 export interface ExtensionChannel {
     name: string;
     channel: Channel;
@@ -84,7 +84,7 @@ export interface ExtensionFile {
     source: string | null;
 }
 
-/// A row of dashql-extension-versions.parquet: a build of an extension with its manifest
+/// A row of dbdcx-extension-versions.parquet: a build of an extension with its manifest
 export interface ExtensionBuild {
     name: string;
     channel: Channel;
@@ -136,7 +136,7 @@ function channel(row: Row): Channel {
     return value as Channel;
 }
 
-/// A row of dashql-extensions.parquet
+/// A row of dbdcx-extensions.parquet
 export function readExtensionChannel(row: Row): ExtensionChannel {
     return {
         name: text(row, 'name'),
@@ -245,7 +245,7 @@ export function logoImage(logo: ExtensionLogo, scheme: 'light' | 'dark'): string
     return scheme === 'dark' ? logo.darkTheme ?? logo.lightTheme : logo.lightTheme;
 }
 
-/// A row of dashql-extension-versions.parquet
+/// A row of dbdcx-extension-versions.parquet
 export function readExtensionBuild(row: Row): ExtensionBuild {
     return {
         name: text(row, 'name'),
@@ -329,9 +329,9 @@ export function registryUrl(root: URL, file: string): URL {
     return new URL(file, base);
 }
 
-/// The query of the extensions: dashql-extensions.parquet of the registry
+/// The query of the extensions: dbdcx-extensions.parquet of the registry
 export function extensionsQuery(root: URL): string {
-    const url = registryUrl(root, 'dashql-extensions.parquet');
+    const url = registryUrl(root, 'dbdcx-extensions.parquet');
     return [
         'SELECT name, channel, repository, version, "commit", title, description, versions_file, versions, published,',
         '    logo_light_theme, logo_dark_theme',
@@ -340,7 +340,7 @@ export function extensionsQuery(root: URL): string {
     ].join('\n');
 }
 
-/// The query of the builds of an extension: its dashql-extension-versions.parquet
+/// The query of the builds of an extension: its dbdcx-extension-versions.parquet
 export function buildsQuery(root: URL, versionsFile: string): string {
     const url = registryUrl(root, versionsFile);
     return [

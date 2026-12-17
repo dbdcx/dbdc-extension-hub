@@ -119,7 +119,7 @@ const TESTS = {
         await open('#/');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         await page.getByRole('button', { name: 'Query' }).click();
-        await expectEqual(async () => (await texts(page, '[data-testid="query-info"] pre')())[0]?.includes('dashql-extensions.parquet'),
+        await expectEqual(async () => (await texts(page, '[data-testid="query-info"] pre')())[0]?.includes('dbdcx-extensions.parquet'),
             true, 'the query of the extensions');
     },
 

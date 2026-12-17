@@ -36,13 +36,13 @@ test('passes a request on to the registry, with its path, query and headers', as
 
 test('passes on HEAD and the preflight of CORS', async () => {
     for (const method of ['HEAD', 'OPTIONS']) {
-        const { requests } = await serve('http://localhost:8787/dashql-extensions.parquet', {
+        const { requests } = await serve('http://localhost:8787/dbdcx-extensions.parquet', {
             method,
             headers: { Origin: 'https://hub.pages.dev', 'Access-Control-Request-Method': 'GET' },
         });
         assert.equal(requests[0].headers.get('Access-Control-Request-Method'), 'GET');
         assert.equal(requests[0].method, method);
-        assert.equal(requests[0].url, `https://${REGISTRY}/dashql-extensions.parquet`);
+        assert.equal(requests[0].url, `https://${REGISTRY}/dbdcx-extensions.parquet`);
     }
 });
 

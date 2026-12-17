@@ -1,5 +1,5 @@
 // An extension of the registry: a build of it with its manifest, the functions, settings and examples, its files, and
-// all of its builds. HyperDB reads its dashql-extension-versions.parquet.
+// all of its builds. HyperDB reads its dbdcx-extension-versions.parquet.
 import * as React from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, ButtonSize, ButtonVariant } from '@akohn/dashql-react/components/button';

@@ -29,7 +29,7 @@ function channelRow(name: string, channel: string, title = name.toUpperCase()) {
         commit: 'e4405b0d19266f1ca398172366776b5588e44dd7',
         title,
         description: `The ${name}`,
-        versions_file: `extensions/${name}/dashql-extension-versions.parquet`,
+        versions_file: `extensions/${name}/dbdcx-extension-versions.parquet`,
         versions: 2,
         published: 1764320000000,
     };
@@ -62,10 +62,10 @@ function buildRow(overrides: Record<string, unknown> = {}) {
 }
 
 describe('the extensions', () => {
-    it('reads a row of dashql-extensions.parquet', () => {
+    it('reads a row of dbdcx-extensions.parquet', () => {
         const row = readExtensionChannel(channelRow('dbdcx-tpch', 'main'));
         expect(row.channel).toBe('main');
-        expect(row.versionsFile).toBe('extensions/dbdcx-tpch/dashql-extension-versions.parquet');
+        expect(row.versionsFile).toBe('extensions/dbdcx-tpch/dbdcx-extension-versions.parquet');
         expect(row.published.toISOString()).toBe('2025-11-28T08:53:20.000Z');
     });
 
@@ -106,7 +106,7 @@ describe('the extensions', () => {
 });
 
 describe('the builds', () => {
-    it('reads a row of dashql-extension-versions.parquet with its manifest and files', () => {
+    it('reads a row of dbdcx-extension-versions.parquet with its manifest and files', () => {
         const build = readExtensionBuild(buildRow());
         expect(build.functions).toEqual([{ name: 'tpch_nation', kind: 'table', description: 'The nations' }]);
         expect(build.examples[0].statements).toEqual(['SELECT 1']);
@@ -174,17 +174,17 @@ describe('the queries', () => {
     });
 
     it('resolves the files of the registry against its root', () => {
-        expect(registryUrl(new URL('https://r2.example.com/hub'), 'dashql-extensions.parquet').href)
-            .toBe('https://r2.example.com/hub/dashql-extensions.parquet');
+        expect(registryUrl(new URL('https://r2.example.com/hub'), 'dbdcx-extensions.parquet').href)
+            .toBe('https://r2.example.com/hub/dbdcx-extensions.parquet');
         expect(() => registryUrl(ROOT, '../secret')).toThrow();
         expect(() => registryUrl(ROOT, 'https://elsewhere.example.com/x.parquet')).toThrow();
         expect(() => registryUrl(ROOT, '/x.parquet')).toThrow();
     });
 
     it('reads the Parquet files of the registry', () => {
-        expect(extensionsQuery(ROOT)).toContain("FROM external('https://registry.example.com/dashql-extensions.parquet', format => 'parquet')");
-        expect(buildsQuery(ROOT, "extensions/o'brien/dashql-extension-versions.parquet"))
-            .toContain("external('https://registry.example.com/extensions/o''brien/dashql-extension-versions.parquet'");
+        expect(extensionsQuery(ROOT)).toContain("FROM external('https://registry.example.com/dbdcx-extensions.parquet', format => 'parquet')");
+        expect(buildsQuery(ROOT, "extensions/o'brien/dbdcx-extension-versions.parquet"))
+            .toContain("external('https://registry.example.com/extensions/o''brien/dbdcx-extension-versions.parquet'");
     });
 });
 

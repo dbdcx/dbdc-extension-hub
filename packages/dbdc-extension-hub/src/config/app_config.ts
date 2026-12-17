@@ -3,7 +3,7 @@
 
 export interface AppConfig {
     registry: {
-        /// The root of the registry, where dashql-extensions.parquet is. Empty if the deployment has none.
+        /// The root of the registry, where dbdcx-extensions.parquet is. Empty if the deployment has none.
         url: string;
         /// The repository of the lists of the registry on GitHub, e.g. dbdcx/dbdc-extension-registry
         repository: string;

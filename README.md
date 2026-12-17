@@ -12,10 +12,10 @@ the Parquet files that the registry publishes to R2 over HTTP:
 -- The list: a row of every channel of an extension with its latest build
 SELECT name, channel, repository, version, "commit", title, description, versions_file, versions, published,
     logo_light_theme, logo_dark_theme
-FROM external('https://<registry>/dashql-extensions.parquet', format => 'parquet')
+FROM external('https://<registry>/dbdcx-extensions.parquet', format => 'parquet')
 
 -- An extension: a row of every build with its manifest and its files
-SELECT * FROM external('https://<registry>/extensions/<name>/dashql-extension-versions.parquet', format => 'parquet')
+SELECT * FROM external('https://<registry>/extensions/<name>/dbdcx-extension-versions.parquet', format => 'parquet')
 ```
 
 The schemas are those of `registry.py` of the registry (its `README.md`). The button Query of a page shows the SQL that
@@ -69,7 +69,7 @@ sets the two headers that HyperDB needs:
 The dev server and the browser test send the same headers. The fingerprinted files under `static/` are cached for a
 year, `index.html` and `static/config.json` are revalidated.
 
-`static/config.json` names the registry, `https://extensions.dbdc.studio/`, where `dashql-extensions.parquet` is. The
+`static/config.json` names the registry, `https://extensions.dbdc.studio/`, where `dbdcx-extensions.parquet` is. The
 registry is another origin: it answers with CORS headers, which COEP accepts.
 
 The routes live in the hash (`#/extensions/dbdcx-tpch`) and the assets have relative paths, so the site works under any
@@ -119,7 +119,7 @@ domains only of its own Cloudflare account, and `dbdc.studio` is in another one.
   ```
 
 - **Checking.** `curl -I -H 'Origin: https://dbdc-extension-hub.pages.dev' -H 'Range: bytes=0-3'
-  https://extensions.dbdc.studio/dashql-extensions.parquet` answers `206` with `Access-Control-Allow-Origin`.
+  https://extensions.dbdc.studio/dbdcx-extensions.parquet` answers `206` with `Access-Control-Allow-Origin`.
 
 When `dbdcx.dev` is allow-listed, `static/config.json` names `https://extensions.dbdcx.dev/` again, and `npx wrangler
 delete` removes the Worker and its domain.

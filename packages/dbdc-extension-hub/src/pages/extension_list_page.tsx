@@ -1,4 +1,4 @@
-// The extensions of the registry: dashql-extensions.parquet as cards, with a search and the channels
+// The extensions of the registry: dbdcx-extensions.parquet as cards, with a search and the channels
 import * as React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button, ButtonSize, ButtonVariant } from '@akohn/dashql-react/components/button';

@@ -59,12 +59,12 @@ export class RegistryClient {
         return result;
     }
 
-    /// The extensions of dashql-extensions.parquet with their channels
+    /// The extensions of dbdcx-extensions.parquet with their channels
     listExtensions(): Promise<QueryResult<Extension[]>> {
         return this.run(extensionsQuery(this.root), rows => groupExtensions(rows.map(readExtensionChannel)));
     }
 
-    /// The builds of an extension of its dashql-extension-versions.parquet, the newest of a channel first
+    /// The builds of an extension of its dbdcx-extension-versions.parquet, the newest of a channel first
     listBuilds(extension: Extension): Promise<QueryResult<ExtensionBuild[]>> {
         return this.run(buildsQuery(this.root, extension.versionsFile), rows => sortBuilds(rows.map(readExtensionBuild)));
     }
