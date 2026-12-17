@@ -19,7 +19,7 @@ year, `index.html` and `static/config.json` are revalidated.
 `static/config.json` names the registry, `https://extensions.dbdc.studio/`, where `dbdcx-extensions.parquet` is. The
 registry is another origin: it answers with CORS headers, which COEP accepts.
 
-The routes live in the hash (`#/extensions/dbdcx-tpch`) and the assets have relative paths, so the site works under any
+The routes live in the hash (`#/extensions/tpch`) and the assets have relative paths, so the site works under any
 path.
 
 ### Setup

@@ -4,15 +4,15 @@
 # dependencies = ["pyarrow"]
 # ///
 """Writes a registry fixture: the Parquet files that registry.py of dbdc-extension-registry publishes to R2, with the
-schemas of that script and the manifests of dbdcx-excel, dbdcx-snowflake and dbdcx-tpch. The dev server and the
-browser test of the app read it in place of R2.
+schemas of that script and the manifests of excel, snowflake and tpch. The dev server and the browser test of the app
+read it in place of R2.
 
     tools/registry_fixture/generate.py [<dir>]    by default packages/dbdc-extension-hub/test/registry
 
-The builds are those of the lists of the registry, plus an older release of dbdcx-tpch and a pre-release of
-dbdcx-snowflake, so that the pages show more than one build of a channel. The files are not in the fixture: the
-links to them lead nowhere. The images of the logos are, those of logos/: the build of main of dbdcx-tpch has a logo
-for both themes, the release 0.0.1 of dbdcx-excel one for a light theme only, and dbdcx-snowflake has none.
+The builds are like those of the registry, plus an older release of tpch and a pre-release of snowflake, so that the
+pages show more than one build of a channel. The files are not in the fixture: the links to them lead nowhere. The
+images of the logos are, those of logos/: the build of main of tpch has a logo for both themes, the release 0.0.1 of
+excel one for a light theme only, and snowflake has none.
 """
 import datetime
 import json
@@ -31,12 +31,12 @@ THEMES = ("light_theme", "dark_theme")
 
 # The builds with a logo, by name and commit: the themes that it has an image for, logos/<name>-<theme>.svg
 LOGO_THEMES = {
-    ("dbdcx-tpch", "913e8df29b2dd3ea8e4e08e3e99f80dfe5fa63041df8177a34bd4099d635cbf1"): THEMES,
-    ("dbdcx-excel", "bee9c37ed253bf4e3008d565281f77e86a2e7bf0"): ("light_theme",),
+    ("tpch", "913e8df29b2dd3ea8e4e08e3e99f80dfe5fa63041df8177a34bd4099d635cbf1"): THEMES,
+    ("excel", "bee9c37ed253bf4e3008d565281f77e86a2e7bf0"): ("light_theme",),
 }
 
 MANIFESTS = {
-    "dbdcx-excel": {
+    "excel": {
         "title": "Excel Files",
         "description": "Reads the worksheets of Excel files (xlsx and xlsm). The files are external sources: the "
                        "database reads them with its own credentials, and the extension sends no requests of its own.",
@@ -56,7 +56,7 @@ MANIFESTS = {
             "statements": ["SELECT *\nFROM read_xlsx(s3_location('s3://bucket/sales.xlsx'), 'Q1', 'B3:F100', 'true')"],
         }],
     },
-    "dbdcx-snowflake": {
+    "snowflake": {
         "title": "Snowflake",
         "description": "Runs SELECT statements in Snowflake and returns their results, which arrive as Arrow and are "
                        "decoded in parallel while they download.",
@@ -85,7 +85,7 @@ MANIFESTS = {
                            "snowflake_sample_data.tpch_sf1.customer LIMIT 10')"],
         }],
     },
-    "dbdcx-tpch": {
+    "tpch": {
         "title": "TPC-H",
         "description": "Generates the tables of TPC-H, like dbgen in DuckDB: every table has a table function, e.g. "
                        "tpch_lineitem(sf) returns the line items of a scale factor. The rows are those of dbgen, "
@@ -108,22 +108,22 @@ MANIFESTS = {
 
 # (name, channel, version, commit, sha256 of wasm32-wasip1, size, published, source)
 BUILDS = [
-    ("dbdcx-excel", "release", "0.0.1", "bee9c37ed253bf4e3008d565281f77e86a2e7bf0",
+    ("excel", "release", "0.0.1", "bee9c37ed253bf4e3008d565281f77e86a2e7bf0",
      "184ab534f3aef47e8a32e7e13ac7138be24905eb5ed901fb7857cca6c4229544", 2_913_411, "2026-11-28T09:12:44",
-     "https://github.com/dbdcx/dbdcx-excel/releases/download/v0.0.1/dbdcx-excel-wasm32-wasip1.wasm"),
-    ("dbdcx-snowflake", "release", "0.0.2-rc.1", "0f1e9d1c5a3b6e2f4d7c8b9a0e1f2d3c4b5a69788796a5b4c3d2e1f0a9b8c7d6",
+     "https://github.com/dbdcx/dbdcx-excel/releases/download/v0.0.1/excel-wasm32-wasip1.wasm"),
+    ("snowflake", "release", "0.0.2-rc.1", "0f1e9d1c5a3b6e2f4d7c8b9a0e1f2d3c4b5a69788796a5b4c3d2e1f0a9b8c7d6",
      "c5a2e6b1d4f3a8e7c0b9d2f1e4a3c6b5d8e7f0a9c2b1d4e3f6a5c8b7e0d9f2a1", 4_512_330, "2026-12-09T16:40:02",
-     "https://github.com/dbdcx/dbdcx-snowflake/releases/download/v0.0.2-rc.1/dbdcx-snowflake-wasm32-wasip1.wasm"),
-    ("dbdcx-snowflake", "release", "0.0.1", "e4405b0d19266f1ca398172366776b5588e44dd71d9c0fc5dc91152e9dcb09d9",
+     "https://github.com/dbdcx/dbdcx-snowflake/releases/download/v0.0.2-rc.1/snowflake-wasm32-wasip1.wasm"),
+    ("snowflake", "release", "0.0.1", "e4405b0d19266f1ca398172366776b5588e44dd71d9c0fc5dc91152e9dcb09d9",
      "a57eee1eb9043d4d348c25e03617d326b7bb709de63be18b2354a2acf9786591", 4_498_102, "2026-11-28T09:13:10",
-     "https://github.com/dbdcx/dbdcx-snowflake/releases/download/v0.0.1/dbdcx-snowflake-wasm32-wasip1.wasm"),
-    ("dbdcx-tpch", "release", "0.0.1", "442cb6842c93740c90b590f5c5940547009007c9b6433fea14f17ef5bdc34704",
+     "https://github.com/dbdcx/dbdcx-snowflake/releases/download/v0.0.1/snowflake-wasm32-wasip1.wasm"),
+    ("tpch", "release", "0.0.1", "442cb6842c93740c90b590f5c5940547009007c9b6433fea14f17ef5bdc34704",
      "4307ebc2f3a4dc5ccc72d60a91dbbac30c3d2a02b662e702982d0587724a5448", 1_840_220, "2026-11-28T09:13:51",
-     "https://github.com/dbdcx/dbdcx-tpch/releases/download/v0.0.1/dbdcx-tpch-wasm32-wasip1.wasm"),
-    ("dbdcx-tpch", "release", "0.0.0", "1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a",
+     "https://github.com/dbdcx/dbdcx-tpch/releases/download/v0.0.1/tpch-wasm32-wasip1.wasm"),
+    ("tpch", "release", "0.0.0", "1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a",
      "9e8d7c6b5a49382716f5e4d3c2b1a0f9e8d7c6b5a49382716f5e4d3c2b1a0f9e", 1_802_914, "2026-11-14T11:02:37",
-     "https://github.com/dbdcx/dbdcx-tpch/releases/download/v0.0.0/dbdcx-tpch-wasm32-wasip1.wasm"),
-    ("dbdcx-tpch", "main", "0.0.1", "913e8df29b2dd3ea8e4e08e3e99f80dfe5fa63041df8177a34bd4099d635cbf1",
+     "https://github.com/dbdcx/dbdcx-tpch/releases/download/v0.0.0/tpch-wasm32-wasip1.wasm"),
+    ("tpch", "main", "0.0.1", "913e8df29b2dd3ea8e4e08e3e99f80dfe5fa63041df8177a34bd4099d635cbf1",
      "4307ebc2f3a4dc5ccc72d60a91dbbac30c3d2a02b662e702982d0587724a5448", 1_840_220, "2026-12-11T08:27:19",
      "https://api.github.com/repos/dbdcx/dbdcx-tpch/actions/artifacts/17108797932/zip"),
 ]

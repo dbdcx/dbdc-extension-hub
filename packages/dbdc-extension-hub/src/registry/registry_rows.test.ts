@@ -37,7 +37,7 @@ function channelRow(name: string, channel: string, title = name.toUpperCase()) {
 
 function buildRow(overrides: Record<string, unknown> = {}) {
     return {
-        name: 'dbdcx-tpch',
+        name: 'tpch',
         channel: 'release',
         version: '0.0.1',
         repository: 'dbdcx/dbdcx-tpch',
@@ -49,10 +49,10 @@ function buildRow(overrides: Record<string, unknown> = {}) {
         settings: '[]',
         functions: JSON.stringify([{ name: 'tpch_nation', kind: 'table', description: 'The nations' }]),
         examples: JSON.stringify([{ title: 'Nations', description: '', function: 'tpch_nation', statements: ['SELECT 1'] }]),
-        wasm32_wasip1_file: 'extensions/dbdcx-tpch/release/442cb68/dbdcx-tpch-wasm32-wasip1.wasm',
+        wasm32_wasip1_file: 'extensions/tpch/release/442cb68/tpch-wasm32-wasip1.wasm',
         wasm32_wasip1_sha256: '4307ebc2f3a4dc5ccc72d60a91dbbac30c3d2a02b662e702982d0587724a5448',
         wasm32_wasip1_size: 1840220n,
-        wasm32_wasip1_source: 'https://github.com/dbdcx/dbdcx-tpch/releases/download/v0.0.1/dbdcx-tpch-wasm32-wasip1.wasm',
+        wasm32_wasip1_source: 'https://github.com/dbdcx/dbdcx-tpch/releases/download/v0.0.1/tpch-wasm32-wasip1.wasm',
         wasm64_wasip1_file: null,
         wasm64_wasip1_sha256: null,
         wasm64_wasip1_size: null,
@@ -63,43 +63,43 @@ function buildRow(overrides: Record<string, unknown> = {}) {
 
 describe('the extensions', () => {
     it('reads a row of dbdcx-extensions.parquet', () => {
-        const row = readExtensionChannel(channelRow('dbdcx-tpch', 'main'));
+        const row = readExtensionChannel(channelRow('tpch', 'main'));
         expect(row.channel).toBe('main');
-        expect(row.versionsFile).toBe('extensions/dbdcx-tpch/dbdcx-extension-versions.parquet');
+        expect(row.versionsFile).toBe('extensions/tpch/dbdcx-extension-versions.parquet');
         expect(row.published.toISOString()).toBe('2025-11-28T08:53:20.000Z');
     });
 
     it('refuses an unknown channel', () => {
-        expect(() => readExtensionChannel(channelRow('dbdcx-tpch', 'nightly'))).toThrow('unknown channel nightly');
+        expect(() => readExtensionChannel(channelRow('tpch', 'nightly'))).toThrow('unknown channel nightly');
     });
 
     it('groups the channels by extension, the release first', () => {
         const extensions = groupExtensions([
-            readExtensionChannel(channelRow('dbdcx-tpch', 'main', 'TPC-H main')),
-            readExtensionChannel(channelRow('dbdcx-excel', 'release')),
-            readExtensionChannel(channelRow('dbdcx-tpch', 'release', 'TPC-H')),
+            readExtensionChannel(channelRow('tpch', 'main', 'TPC-H main')),
+            readExtensionChannel(channelRow('excel', 'release')),
+            readExtensionChannel(channelRow('tpch', 'release', 'TPC-H')),
         ]);
-        expect(extensions.map(extension => extension.name)).toEqual(['dbdcx-excel', 'dbdcx-tpch']);
+        expect(extensions.map(extension => extension.name)).toEqual(['excel', 'tpch']);
         expect(extensions[1].channels.map(channel => channel.channel)).toEqual(['release', 'main']);
         expect(extensions[1].title).toBe('TPC-H');
     });
 
     it('takes the logo of the first channel that has one', () => {
-        const logo = { logo_light_theme: 'extensions/dbdcx-tpch/main/913e8df/logo-light-theme.svg', logo_dark_theme: null };
+        const logo = { logo_light_theme: 'extensions/tpch/main/913e8df/logo-light-theme.svg', logo_dark_theme: null };
         const [extension] = groupExtensions([
-            readExtensionChannel({ ...channelRow('dbdcx-tpch', 'main'), ...logo }),
-            readExtensionChannel({ ...channelRow('dbdcx-tpch', 'release'), logo_light_theme: null, logo_dark_theme: null }),
+            readExtensionChannel({ ...channelRow('tpch', 'main'), ...logo }),
+            readExtensionChannel({ ...channelRow('tpch', 'release'), logo_light_theme: null, logo_dark_theme: null }),
         ]);
         expect(extension.channels[0].logo).toBeNull();
         expect(extension.logo).toEqual({ lightTheme: logo.logo_light_theme, darkTheme: null });
         // A row of a registry from before the logo has no columns of it
-        expect(readExtensionChannel(channelRow('dbdcx-excel', 'release')).logo).toBeNull();
+        expect(readExtensionChannel(channelRow('excel', 'release')).logo).toBeNull();
     });
 
     it('matches every word of a search', () => {
-        const [extension] = groupExtensions([readExtensionChannel(channelRow('dbdcx-snowflake', 'release', 'Snowflake'))]);
+        const [extension] = groupExtensions([readExtensionChannel(channelRow('snowflake', 'release', 'Snowflake'))]);
         expect(matchesSearch(extension, 'snow')).toBe(true);
-        expect(matchesSearch(extension, 'SNOWFLAKE dbdcx')).toBe(true);
+        expect(matchesSearch(extension, 'THE snowflake')).toBe(true);
         expect(matchesSearch(extension, 'snowflake excel')).toBe(false);
         expect(matchesSearch(extension, '  ')).toBe(true);
     });

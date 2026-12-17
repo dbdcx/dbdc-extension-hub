@@ -39,8 +39,8 @@ const TESTS = {
         await open('#/');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         await expectEqual(cards(page),
-            ['dbdcx-excel', 'dbdcx-snowflake', 'dbdcx-tpch'], 'the cards');
-        await expectEqual(texts(page, '[data-extension="dbdcx-tpch"] [data-channel]'), ['v0.0.1', 'main 913e8df'], 'the channels of dbdcx-tpch');
+            ['excel', 'snowflake', 'tpch'], 'the cards');
+        await expectEqual(texts(page, '[data-extension="tpch"] [data-channel]'), ['v0.0.1', 'main 913e8df'], 'the channels of tpch');
         await expectEqual(await page.locator('[data-stat]').count(), 0, 'no tiles of statistics');
     },
 
@@ -49,17 +49,17 @@ const TESTS = {
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         await page.fill('[data-testid="extension-search"] input, input[data-testid="extension-search"]', 'snow');
         await expectEqual(cards(page),
-            ['dbdcx-snowflake'], 'the cards of the search');
+            ['snowflake'], 'the cards of the search');
         await page.fill('[data-testid="extension-search"] input, input[data-testid="extension-search"]', '');
         await page.getByRole('button', { name: 'Main', exact: true }).click();
         await expectEqual(cards(page),
-            ['dbdcx-tpch'], 'the extensions with builds of main');
+            ['tpch'], 'the extensions with builds of main');
     },
 
     async 'shows an extension with its functions, examples and builds'({ page, open }) {
         await open('#/');
-        await page.waitForSelector('[data-extension="dbdcx-tpch"]', { timeout: TIMEOUT });
-        await page.click('[data-extension="dbdcx-tpch"]');
+        await page.waitForSelector('[data-extension="tpch"]', { timeout: TIMEOUT });
+        await page.click('[data-extension="tpch"]');
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
         await expectEqual(texts(page, 'h1'), ['TPC-H'], 'the title');
         await expectEqual(texts(page, '[data-page-tab="functions"] span'), ['8'], 'the number of functions');
@@ -90,16 +90,16 @@ const TESTS = {
                 : ['initial', element.textContent]);
         await open('#/');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
-        await expectEqual(logo('dbdcx-tpch'), ['logo-light-theme.svg', true], 'the logo of dbdcx-tpch');
-        await expectEqual(logo('dbdcx-excel'), ['logo-light-theme.svg', true], 'the logo of dbdcx-excel');
-        await expectEqual(logo('dbdcx-snowflake'), ['initial', 'S'], 'dbdcx-snowflake without a logo');
+        await expectEqual(logo('tpch'), ['logo-light-theme.svg', true], 'the logo of tpch');
+        await expectEqual(logo('excel'), ['logo-light-theme.svg', true], 'the logo of excel');
+        await expectEqual(logo('snowflake'), ['initial', 'S'], 'snowflake without a logo');
 
         await page.click('[data-testid="color-scheme-toggle"]');
-        await expectEqual(logo('dbdcx-tpch'), ['logo-dark-theme.svg', true], 'the logo of dbdcx-tpch in the dark');
-        await expectEqual(logo('dbdcx-excel'), ['logo-light-theme.svg', true], 'dbdcx-excel without one for the dark');
+        await expectEqual(logo('tpch'), ['logo-dark-theme.svg', true], 'the logo of tpch in the dark');
+        await expectEqual(logo('excel'), ['logo-light-theme.svg', true], 'excel without one for the dark');
 
         // The page of an extension shows the logo of its build: the release has none, the build of main has one
-        await page.click('[data-extension="dbdcx-tpch"]');
+        await page.click('[data-extension="tpch"]');
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
         const header = () => page.locator('header [data-logo]').evaluate(element => element.dataset.logo.split('/').pop() || element.textContent);
         await expectEqual(header, 'T', 'the logo of the release');
@@ -108,7 +108,7 @@ const TESTS = {
     },
 
     async 'shows the latest release that is no pre-release, and the settings'({ page, open }) {
-        await open('#/extensions/dbdcx-snowflake');
+        await open('#/extensions/snowflake');
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
         await expectEqual(texts(page, 'header [data-channel]'), ['v0.0.1'], 'the latest release');
         await page.click('[data-page-tab="settings"]');
@@ -124,7 +124,7 @@ const TESTS = {
     },
 
     async 'says that an extension is unknown'({ page, open }) {
-        await open('#/extensions/dbdcx-nothing');
+        await open('#/extensions/nothing');
         await page.waitForSelector('[data-testid="unknown-extension"]', { timeout: TIMEOUT });
     },
 

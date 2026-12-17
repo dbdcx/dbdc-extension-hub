@@ -21,11 +21,11 @@ async function serve(input, init) {
 }
 
 test('passes a request on to the registry, with its path, query and headers', async () => {
-    const { response, requests } = await serve('https://extensions.dbdc.studio/extensions/dbdcx-tpch/x.parquet?v=1', {
+    const { response, requests } = await serve('https://extensions.dbdc.studio/extensions/tpch/x.parquet?v=1', {
         headers: { Origin: 'https://hub.pages.dev', Range: 'bytes=0-3' },
     });
     assert.equal(requests.length, 1);
-    assert.equal(requests[0].url, `https://${REGISTRY}/extensions/dbdcx-tpch/x.parquet?v=1`);
+    assert.equal(requests[0].url, `https://${REGISTRY}/extensions/tpch/x.parquet?v=1`);
     assert.equal(requests[0].method, 'GET');
     assert.equal(requests[0].headers.get('Origin'), 'https://hub.pages.dev');
     assert.equal(requests[0].headers.get('Range'), 'bytes=0-3');
