@@ -121,7 +121,7 @@ vite_bin.vite(
 )
 
 # The site of Cloudflare Pages, see .github/workflows/pages.yml. _headers isolates the pages and serves the WebAssembly
-# of HyperDB with Content-Encoding: br, see README.md.
+# of HyperDB with Content-Encoding: br, see docs/deployment.md.
 copy_to_directory(
     name = "pages",
     srcs = [

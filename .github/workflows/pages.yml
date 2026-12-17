@@ -4,7 +4,7 @@ name: Pages
 # is the bundle //packages/dbdc-extension-hub:pages, which wrangler uploads to the Direct Upload project
 # dbdc-extension-hub. Its _headers isolates the pages and serves the WebAssembly of HyperDB with Content-Encoding: br.
 # The secrets CLOUDFLARE_PAGES_API_TOKEN and CLOUDFLARE_PAGES_ACCOUNT_ID are the token (Cloudflare Pages, Edit) and
-# the account, see Setup of README.md.
+# the account, see Setup of docs/deployment.md.
 on:
     push:
         branches:

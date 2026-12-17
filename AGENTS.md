@@ -3,9 +3,9 @@
 Guidance for coding agents.
 
 The DBDC Extension Hub lists the extensions of the registry (`../dbdc-extension-registry`) on Cloudflare Pages. HyperDB
-(`hyperdb-wasm`) reads the Parquet files of the registry in the browser; `README.md` explains how. The project is set
-up like DBDC Studio (`../dbdc-studio`), which is set up like DashQL (`../dashql`), without Rust, and takes the
-components, tokens and fonts of `@akohn/dashql-react` from npm.
+(`hyperdb-wasm`) reads the Parquet files of the registry in the browser; `docs/architecture.md` explains how. The
+project is set up like DBDC Studio (`../dbdc-studio`), which is set up like DashQL (`../dashql`), without Rust, and
+takes the components, tokens and fonts of `@akohn/dashql-react` from npm.
 
 ## Rules
 

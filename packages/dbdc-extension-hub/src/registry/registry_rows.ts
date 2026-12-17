@@ -1,4 +1,5 @@
-// The rows of the Parquet files of the registry (../dbdc-extension-registry, README.md there) as the hub shows them:
+// The rows of the Parquet files of the registry (../dbdc-extension-registry, docs/registry.md there) as the hub shows
+// them:
 //
 // - dbdcx-extensions.parquet has a row of every channel of an extension with builds in it, with its latest build.
 // - extensions/<name>/dbdcx-extension-versions.parquet has a row of every build of an extension, with its manifest:
