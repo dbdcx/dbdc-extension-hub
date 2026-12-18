@@ -74,7 +74,6 @@ export function ExtensionListPage(): React.ReactElement {
         <Page
             id="extensions"
             title="Extensions"
-            description="The extensions of the registry of Database.com, with their functions, settings, examples and builds. HyperDB reads them in this browser, from the Parquet files that the registry publishes."
             actions={actions}
         >
             {setup.status !== 'ready' && <SetupStatus setup={setup} />}
