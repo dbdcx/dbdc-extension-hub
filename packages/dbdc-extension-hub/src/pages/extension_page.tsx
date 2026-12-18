@@ -313,7 +313,7 @@ export function ExtensionPage(): React.ReactElement {
             id="extension"
             back={{ label: 'Extensions', onClick: () => navigate('/') }}
             title={build?.title ?? extension?.title ?? name}
-            icon={extension != null && <ExtensionLogo logo={build != null ? build.logo : extension.logo} title={build?.title ?? extension.title} size={28} />}
+            icon={extension != null && <ExtensionLogo logo={build != null ? build.logo : extension.logo} title={build?.title ?? extension.title} size={22} />}
             badges={(
                 <>
                     {extension != null && <span className={styles.title_name}>{extension.name}</span>}

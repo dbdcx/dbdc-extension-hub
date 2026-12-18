@@ -2,16 +2,16 @@
 
 .grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 8px;
 }
 
 .card {
     display: flex;
-    flex-direction: column;
-    gap: 8px;
+    align-items: center;
+    gap: 10px;
     min-width: 0;
-    padding: 14px 16px;
+    padding: 10px 12px;
     border: 1px solid var(--color_border);
     border-radius: var(--border_radius);
     background: var(--color_bg_card);
@@ -30,67 +30,30 @@
     outline-offset: 1px;
 }
 
-/* The logo left of the title and the name */
-.card_header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-width: 0;
-}
-
-.card_heading {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-}
-
 .card_title {
+    flex: 1;
+    min-width: 0;
     margin: 0;
     font-size: var(--font_size_title);
     font-weight: 600;
-}
-
-.card_name {
-    color: var(--color_fg_muted);
-    font-family: var(--font_family_mono);
-    font-size: var(--font_size_caption);
-}
-
-/* Three lines of the description, the page of the extension has all of it */
-.card_description {
-    flex: 1;
-    margin: 0;
-    color: var(--color_fg_muted);
-    font-size: var(--font_size_small);
-    line-height: 1.45;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
+    line-height: 24px;
+    white-space: nowrap;
     overflow: hidden;
+    text-overflow: ellipsis;
 }
 
-.card_footer {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    margin-top: 4px;
-}
-
-.card_footer [data-channel] {
-    font-family: var(--font_family_mono);
-}
-
-.card_published {
-    margin-left: auto;
+/* At the end of the card */
+.card_name {
+    flex-shrink: 0;
     color: var(--color_fg_muted);
+    font-family: var(--font_family_mono);
     font-size: var(--font_size_caption);
 }
 
 .card_skeleton {
-    height: 150px;
-    padding: 14px 16px;
+    height: 46px;
+    box-sizing: border-box;
+    padding: 14px 12px;
     border: 1px solid var(--color_border);
     border-radius: var(--border_radius);
     background: var(--color_bg_card);
@@ -121,6 +84,5 @@
 @media only screen and (max-width: 839px) {
     .grid {
         grid-template-columns: minmax(0, 1fr);
-        gap: 8px;
     }
 }

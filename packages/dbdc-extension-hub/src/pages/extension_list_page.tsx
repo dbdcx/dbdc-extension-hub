@@ -5,11 +5,10 @@ import { Button, ButtonSize, ButtonVariant } from '@akohn/dashql-react/component
 import { SegmentedControl, SegmentedControlSize } from '@akohn/dashql-react/components/segmented_control';
 import { Placeholder } from './placeholder.js';
 import { SearchIcon, SyncIcon, CodeIcon } from '@akohn/dashql-react/components/symbol_icon';
-import { Tag, TagVariant } from '@akohn/dashql-react/components/tag';
 import { TextInput } from '@akohn/dashql-react/components/text_input';
 
 import { useExtensions, useRegistrySetup } from '../registry/registry_provider.js';
-import { matchesSearch, shortCommit, type Channel, type Extension } from '../registry/registry_rows.js';
+import { matchesSearch, type Channel, type Extension } from '../registry/registry_rows.js';
 import { ExtensionLogo } from './extension_logo.js';
 import { formatAgo, formatDate } from './format.js';
 import { Page, Section, Toolbar } from './page.js';
@@ -30,32 +29,11 @@ function ExtensionCard(props: { extension: Extension }): React.ReactElement {
     const { extension } = props;
     const published = Math.max(...extension.channels.map(channel => channel.published.getTime()));
     return (
-        <Link to={extensionPath(extension.name)} className={styles.card} data-extension={extension.name}>
-            <div className={styles.card_header}>
-                <ExtensionLogo logo={extension.logo} title={extension.title} size={36} />
-                <div className={styles.card_heading}>
-                    <h2 className={styles.card_title}>{extension.title}</h2>
-                    <span className={styles.card_name}>{extension.name}</span>
-                </div>
-            </div>
-            <p className={styles.card_description}>{extension.description}</p>
-            <div className={styles.card_footer}>
-                {extension.channels.map(channel => (
-                    <Tag
-                        key={channel.channel}
-                        variant={channel.channel === 'release' ? TagVariant.Muted : TagVariant.Outline}
-                        title={`The latest build of ${channel.channel}, ${channel.versions} ${channel.versions === 1 ? 'build' : 'builds'} in the channel`}
-                        data-channel={channel.channel}
-                    >
-                        {channel.channel === 'release'
-                            ? `v${channel.version}`
-                            : `main ${shortCommit(channel.commit)}`}
-                    </Tag>
-                ))}
-                <span className={styles.card_published} title={formatDate(new Date(published))}>
-                    {formatAgo(new Date(published))}
-                </span>
-            </div>
+        <Link to={extensionPath(extension.name)} className={styles.card} data-extension={extension.name}
+            title={`Last published ${formatAgo(new Date(published))}, on ${formatDate(new Date(published))}`}>
+            <ExtensionLogo logo={extension.logo} title={extension.title} size={24} />
+            <h2 className={styles.card_title}>{extension.title}</h2>
+            <span className={styles.card_name}>{extension.name}</span>
         </Link>
     );
 }
@@ -65,7 +43,7 @@ function CardSkeletons(): React.ReactElement {
     return (
         <div className={styles.grid} aria-busy="true">
             {[0, 1, 2].map(i => (
-                <div key={i} className={styles.card_skeleton}><Placeholder /></div>
+                <div key={i} className={styles.card_skeleton}><Placeholder lines={1} /></div>
             ))}
         </div>
     );

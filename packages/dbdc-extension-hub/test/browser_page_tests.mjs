@@ -40,7 +40,7 @@ const TESTS = {
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         await expectEqual(cards(page),
             ['excel', 'snowflake', 'tpch'], 'the cards');
-        await expectEqual(texts(page, '[data-extension="tpch"] [data-channel]'), ['v0.0.1', 'main 913e8df'], 'the channels of tpch');
+        await expectEqual(texts(page, '[data-extension="tpch"] > :not([data-logo])'), ['TPC-H', 'tpch'], 'the title and the name of tpch');
         await expectEqual(await page.locator('[data-stat]').count(), 0, 'no tiles of statistics');
     },
 
