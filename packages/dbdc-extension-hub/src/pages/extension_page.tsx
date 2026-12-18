@@ -63,9 +63,22 @@ function ExampleSection(props: { example: ExtensionExample }): React.ReactElemen
     );
 }
 
+/// The code that installs the newest build of a channel with hyperdb-wasm. The version latest of npm has no
+/// installExtension yet, and the engine refuses to create functions without the setting.
+function installCode(name: string, channel: Channel): string {
+    return [
+        '// npm install hyperdb-wasm@experimental',
+        "import { HyperDB } from 'hyperdb-wasm';",
+        '',
+        'const db = await HyperDB.create({ settings: { experimental_udf_creation: true } });',
+        'const connection = await db.connect();',
+        `await connection.installExtension('${name}'${channel === 'release' ? '' : `, { channel: '${channel}' }`});`,
+    ].join('\n');
+}
+
 /// The commands of the shell that install the extension: by its name or by the URL of its directory in the registry, the
 /// newest build of the channel, and by the URL of the WebAssembly of a target, the build that the page shows, with its
-/// digest as the fragment #sha256=, to check the file against
+/// digest as the fragment #sha256=, to check the file against. The last box does it in JavaScript, without the shell.
 function GetStartedSection(props: { build: ExtensionBuild; client: RegistryClient }): React.ReactElement {
     const { build, client } = props;
     const release = build.channel === 'release';
@@ -98,6 +111,10 @@ function GetStartedSection(props: { build: ExtensionBuild; client: RegistryClien
                         <CodeBox wrap code={command} copyLabel="Copy the command" />
                     </div>
                 ))}
+                <div className={styles.command}>
+                    <span className={styles.command_title}>{`In JavaScript, ${newest}`}</span>
+                    <CodeBox wrap code={installCode(build.name, build.channel)} copyLabel="Copy the code" />
+                </div>
             </div>
         </Section>
     );

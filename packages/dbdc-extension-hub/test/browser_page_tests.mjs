@@ -100,6 +100,14 @@ const TESTS = {
     },
 
     async 'shows the commands that install an extension'({ page, open }) {
+        const code = install => [
+            '// npm install hyperdb-wasm@experimental',
+            "import { HyperDB } from 'hyperdb-wasm';",
+            '',
+            'const db = await HyperDB.create({ settings: { experimental_udf_creation: true } });',
+            'const connection = await db.connect();',
+            install,
+        ].join('\n');
         // The commands with the URL of the WebAssembly relative to the registry
         const commands = async () => (await texts(page, '[data-testid="get-started"] pre')())
             .map(command => command.replace(/http:\/\/[^/]+\//, '<registry>/'));
@@ -109,12 +117,14 @@ const TESTS = {
             '\\extension install tpch',
             '\\extension install <registry>/extensions/tpch',
             '\\extension install <registry>/extensions/tpch/release/442cb6842c93740c90b590f5c5940547009007c9b6433fea14f17ef5bdc34704/tpch-wasm32-wasip1.wasm#sha256=4307ebc2f3a4dc5ccc72d60a91dbbac30c3d2a02b662e702982d0587724a5448',
+            code("await connection.installExtension('tpch');"),
         ], 'the commands of the release');
         await page.locator('[data-testid="channel-control"] button', { hasText: 'Main' }).click();
         await expectEqual(commands, [
             '\\extension install tpch main',
             '\\extension install <registry>/extensions/tpch main',
             '\\extension install <registry>/extensions/tpch/main/913e8df29b2dd3ea8e4e08e3e99f80dfe5fa63041df8177a34bd4099d635cbf1/tpch-wasm32-wasip1.wasm#sha256=4307ebc2f3a4dc5ccc72d60a91dbbac30c3d2a02b662e702982d0587724a5448',
+            code("await connection.installExtension('tpch', { channel: 'main' });"),
         ], 'the commands of the build of main');
         await expectEqual(texts(page, 'header [data-channel]'), ['main 913e8df'], 'the header of the build of main');
     },
