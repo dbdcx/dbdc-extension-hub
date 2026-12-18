@@ -83,22 +83,22 @@ function GetStartedSection(props: { build: ExtensionBuild; client: RegistryClien
     const { build, client } = props;
     const release = build.channel === 'release';
     const label = release ? `v${build.version}` : `main ${shortCommit(build.commit)}`;
-    const newest = release ? 'the newest release' : 'the newest build of main';
+    const newest = release ? 'newest release' : 'newest build of main';
     const channel = release ? '' : ' main';
     const commands = [
         {
             key: 'name',
-            title: `By name, ${newest}`,
+            title: `In the shell, by name (${newest})`,
             command: `\\extension install ${build.name}${channel}`,
         },
         {
             key: 'directory',
-            title: `By base URL, ${newest}`,
+            title: `In the shell, by base URL (${newest})`,
             command: `\\extension install ${client.fileUrl(`extensions/${build.name}`).href}${channel}`,
         },
         ...build.files.map(file => ({
             key: file.target,
-            title: `By file URL, exactly ${label}${build.files.length > 1 ? ` for ${file.target}` : ''}`,
+            title: `In the shell, by file URL (exactly ${label}${build.files.length > 1 ? ` for ${file.target}` : ''})`,
             command: `\\extension install ${client.fileUrl(file.file).href}${file.sha256 == null ? '' : `#sha256=${file.sha256}`}`,
         })),
     ];
@@ -112,7 +112,7 @@ function GetStartedSection(props: { build: ExtensionBuild; client: RegistryClien
                     </div>
                 ))}
                 <div className={styles.command}>
-                    <span className={styles.command_title}>{`In JavaScript, ${newest}`}</span>
+                    <span className={styles.command_title}>{`In JavaScript (${newest})`}</span>
                     <CodeBox wrap code={installCode(build.name, build.channel)} copyLabel="Copy the code" />
                 </div>
             </div>
