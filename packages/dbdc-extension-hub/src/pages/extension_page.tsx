@@ -63,22 +63,29 @@ function ExampleSection(props: { example: ExtensionExample }): React.ReactElemen
     );
 }
 
-/// The commands of the shell that install the extension: by its name, the newest build of the channel, and by the URL of
-/// the WebAssembly of a target, the build that the page shows, with its digest as the fragment #sha256=, to check the file
-/// against
+/// The commands of the shell that install the extension: by its name or by the URL of its directory in the registry, the
+/// newest build of the channel, and by the URL of the WebAssembly of a target, the build that the page shows, with its
+/// digest as the fragment #sha256=, to check the file against
 function GetStartedSection(props: { build: ExtensionBuild; client: RegistryClient }): React.ReactElement {
     const { build, client } = props;
     const release = build.channel === 'release';
     const label = release ? `v${build.version}` : `main ${shortCommit(build.commit)}`;
+    const newest = release ? 'the newest release' : 'the newest build of main';
+    const channel = release ? '' : ' main';
     const commands = [
         {
             key: 'name',
-            title: release ? 'By name, the newest release' : 'By name, the newest build of main',
-            command: `\\extension install ${build.name}${release ? '' : ' main'}`,
+            title: `By name, ${newest}`,
+            command: `\\extension install ${build.name}${channel}`,
+        },
+        {
+            key: 'directory',
+            title: `By base URL, ${newest}`,
+            command: `\\extension install ${client.fileUrl(`extensions/${build.name}`).href}${channel}`,
         },
         ...build.files.map(file => ({
             key: file.target,
-            title: `By URL, exactly ${label}${build.files.length > 1 ? ` for ${file.target}` : ''}`,
+            title: `By file URL, exactly ${label}${build.files.length > 1 ? ` for ${file.target}` : ''}`,
             command: `\\extension install ${client.fileUrl(file.file).href}${file.sha256 == null ? '' : `#sha256=${file.sha256}`}`,
         })),
     ];
