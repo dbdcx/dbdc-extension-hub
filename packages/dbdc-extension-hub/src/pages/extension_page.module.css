@@ -51,30 +51,6 @@
     text-overflow: ellipsis;
 }
 
-/* The statements of an example, selectable, with a button to copy them */
-.code {
-    position: relative;
-    border: 1px solid var(--color_border_muted);
-    border-radius: var(--border_radius);
-    background: var(--color_bg_subtle);
-}
-
-.code_actions {
-    position: absolute;
-    top: 4px;
-    right: 4px;
-}
-
-.code_text {
-    margin: 0;
-    padding: 12px 40px 12px 14px;
-    overflow-x: auto;
-    font-family: var(--font_family_mono);
-    font-size: var(--font_size_caption);
-    line-height: 1.6;
-    user-select: text;
-}
-
 .skeleton {
     height: 120px;
 }

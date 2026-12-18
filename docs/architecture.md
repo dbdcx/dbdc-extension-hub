@@ -13,8 +13,8 @@ FROM external('https://<registry>/dbdcx-extensions.parquet', format => 'parquet'
 SELECT * FROM external('https://<registry>/extensions/<name>/dbdcx-extension-versions.parquet', format => 'parquet')
 ```
 
-The schemas are those of `registry.py` of the registry (its `docs/registry.md`). The button Query of a page shows the
-SQL that it ran.
+The schemas are those of `registry.py` of the registry (its `docs/registry.md`). A line at the end of a page
+opens the SQL that it ran.
 
 An extension shows its logo left of its title: the image of its build for the color scheme of the page, which the
 registry publishes next to the files, or the initial of its title without one. The images come from the registry, so

@@ -117,7 +117,10 @@ const TESTS = {
     async 'shows the query of HyperDB'({ page, open }) {
         await open('#/');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
-        await page.getByRole('button', { name: 'Query' }).click();
+        const sql = page.locator('[data-testid="query-info"] pre');
+        await expectEqual(() => sql.isVisible(), false, 'the query is closed');
+        await page.click('[data-testid="query-info"] summary');
+        await expectEqual(() => sql.isVisible(), true, 'the query is open');
         await expectEqual(async () => (await texts(page, '[data-testid="query-info"] pre')())[0]?.includes('dbdcx-extensions.parquet'),
             true, 'the query of the extensions');
     },

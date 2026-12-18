@@ -1,9 +1,9 @@
 // The extensions of the registry: dbdcx-extensions.parquet as cards, with a search
 import * as React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Button, ButtonSize, ButtonVariant } from '@akohn/dashql-react/components/button';
+import { Button, ButtonSize } from '@akohn/dashql-react/components/button';
 import { Placeholder } from './placeholder.js';
-import { SearchIcon, SyncIcon, CodeIcon } from '@akohn/dashql-react/components/symbol_icon';
+import { SearchIcon, SyncIcon } from '@akohn/dashql-react/components/symbol_icon';
 import { TextInput } from '@akohn/dashql-react/components/text_input';
 
 import { useExtensions, useRegistrySetup } from '../registry/registry_provider.js';
@@ -50,7 +50,6 @@ export function ExtensionListPage(): React.ReactElement {
     const [extensions, reload] = useExtensions();
     const [params, setParams] = useSearchParams();
     const search = params.get('q') ?? '';
-    const [showQuery, setShowQuery] = React.useState(false);
 
     const updateSearch = (value: string) => setParams(current => {
         const next = new URLSearchParams(current);
@@ -66,15 +65,9 @@ export function ExtensionListPage(): React.ReactElement {
     );
 
     const actions = setup.status === 'ready' ? (
-        <>
-            <Button size={ButtonSize.Small} variant={showQuery ? ButtonVariant.Default : ButtonVariant.Invisible}
-                leadingVisual={CodeIcon} onClick={() => setShowQuery(show => !show)} aria-pressed={showQuery}>
-                Query
-            </Button>
-            <Button size={ButtonSize.Small} leadingVisual={SyncIcon} onClick={reload} disabled={extensions?.status === 'loading'}>
-                Reload
-            </Button>
-        </>
+        <Button size={ButtonSize.Small} leadingVisual={SyncIcon} onClick={reload} disabled={extensions?.status === 'loading'}>
+            Reload
+        </Button>
     ) : undefined;
 
     return (
@@ -93,7 +86,6 @@ export function ExtensionListPage(): React.ReactElement {
             )}
             {ready != null && (
                 <>
-                    {showQuery && <QueryInfo title="The query of the extensions" result={ready} />}
                     <Toolbar>
                         <div className={styles.search}>
                             <TextInput
@@ -114,6 +106,7 @@ export function ExtensionListPage(): React.ReactElement {
                                 {shown.map(extension => <ExtensionCard key={extension.name} extension={extension} />)}
                             </div>
                         )}
+                    <QueryInfo result={ready} />
                 </>
             )}
         </Page>

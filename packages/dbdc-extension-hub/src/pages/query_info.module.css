@@ -1,14 +1,24 @@
-.meta {
+.query {
+    min-width: 0;
+}
+
+.summary {
+    width: fit-content;
     color: var(--color_fg_muted);
     font-size: var(--font_size_caption);
     font-variant-numeric: tabular-nums;
+    cursor: pointer;
 }
 
-.sql {
-    margin: 0;
-    overflow-x: auto;
-    font-family: var(--font_family_mono);
-    font-size: var(--font_size_caption);
-    line-height: 1.6;
-    user-select: text;
+.summary:hover {
+    color: inherit;
+}
+
+.summary:focus-visible {
+    outline: 2px solid var(--color_focus);
+    outline-offset: 2px;
+}
+
+.query[open] > .summary {
+    margin-bottom: 8px;
 }

@@ -2,10 +2,10 @@
 // all of its builds. HyperDB reads its dbdcx-extension-versions.parquet.
 import * as React from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { Button, ButtonSize, ButtonVariant } from '@akohn/dashql-react/components/button';
+import { Button, ButtonSize } from '@akohn/dashql-react/components/button';
 import { SegmentedControl, SegmentedControlSize } from '@akohn/dashql-react/components/segmented_control';
 import { Placeholder } from './placeholder.js';
-import { CodeIcon, SyncIcon } from '@akohn/dashql-react/components/symbol_icon';
+import { SyncIcon } from '@akohn/dashql-react/components/symbol_icon';
 import { Tag, TagVariant } from '@akohn/dashql-react/components/tag';
 
 import { useExtensionBuilds, useExtensions, useRegistryClient, useRegistrySetup } from '../registry/registry_provider.js';
@@ -20,7 +20,7 @@ import {
     type ExtensionExample,
 } from '../registry/registry_rows.js';
 import { BuildLabel } from './build_label.js';
-import { CopyButton } from './copy_button.js';
+import { CodeBox } from './code_box.js';
 import { ExtensionLogo } from './extension_logo.js';
 import { formatAgo, formatDateTime } from './format.js';
 import { KeyValueList, Page, ResponsiveTable, Section, type Tab } from './page.js';
@@ -44,12 +44,7 @@ function GitHubLink(props: { repository: string; path?: string; children: React.
 
 function Statements(props: { example: ExtensionExample }): React.ReactElement {
     const sql = props.example.statements.map(statement => (statement.trim().endsWith(';') ? statement : `${statement};`)).join('\n\n');
-    return (
-        <div className={styles.code}>
-            <div className={styles.code_actions}><CopyButton value={sql} label="Copy the statements" /></div>
-            <pre className={styles.code_text}>{sql}</pre>
-        </div>
-    );
+    return <CodeBox code={sql} copyLabel="Copy the statements" />;
 }
 
 function ExampleSection(props: { example: ExtensionExample }): React.ReactElement {
@@ -217,7 +212,6 @@ export function ExtensionPage(): React.ReactElement {
     const setup = useRegistrySetup();
     const client = useRegistryClient();
     const [extensions] = useExtensions();
-    const [showQuery, setShowQuery] = React.useState(false);
     const extension = extensions?.status === 'ready' ? extensions.result.value.find(e => e.name === name) ?? null : null;
     const [builds, reloadBuilds] = useExtensionBuilds(extension);
     const params = usePageParams();
@@ -251,7 +245,6 @@ export function ExtensionPage(): React.ReactElement {
     } else {
         content = (
             <>
-                {showQuery && <QueryInfo title="The query of the builds" result={builds.result} />}
                 {params.tab === 'overview' && <OverviewTab build={build} client={client} />}
                 {params.tab === 'functions' && <FunctionsTab build={build} />}
                 {params.tab === 'settings' && <SettingsTab build={build} />}
@@ -263,6 +256,7 @@ export function ExtensionPage(): React.ReactElement {
                         tab: null,
                     })} />
                 )}
+                <QueryInfo result={builds.result} />
             </>
         );
     }
@@ -291,10 +285,6 @@ export function ExtensionPage(): React.ReactElement {
                     ))}
                 </SegmentedControl>
             )}
-            <Button size={ButtonSize.Small} variant={showQuery ? ButtonVariant.Default : ButtonVariant.Invisible}
-                leadingVisual={CodeIcon} onClick={() => setShowQuery(show => !show)} aria-pressed={showQuery}>
-                Query
-            </Button>
             <Button size={ButtonSize.Small} leadingVisual={SyncIcon} onClick={reloadBuilds}>Reload</Button>
         </>
     ) : undefined;
