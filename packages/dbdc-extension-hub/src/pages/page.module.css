@@ -72,11 +72,11 @@
     color: var(--color_fg);
 }
 
+/* The weight stays the same, a bolder label would move the tabs next to it */
 .tab_selected,
 .tab_selected:hover {
     border-bottom-color: var(--color_accent_fg);
     color: var(--color_fg);
-    font-weight: 600;
 }
 
 .header_text {
