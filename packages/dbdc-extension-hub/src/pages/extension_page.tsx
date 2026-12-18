@@ -62,8 +62,58 @@ function ExampleSection(props: { example: ExtensionExample }): React.ReactElemen
     );
 }
 
-function OverviewTab(props: { build: ExtensionBuild; client: RegistryClient }): React.ReactElement {
-    const { build, client } = props;
+/// The commands of the shell that install the extension from a channel: by its name, the newest build of the channel, and
+/// by the URL of the WebAssembly of a target, with its digest as the fragment #sha256=, to check the file against. The
+/// URL is of the build that the page shows, or of the latest build of another channel. The channel is one of the box, the
+/// page stays on its build.
+function GetStartedSection(props: { builds: ExtensionBuild[]; selected: ExtensionBuild; client: RegistryClient }): React.ReactElement {
+    const { builds, selected, client } = props;
+    const [channel, setChannel] = React.useState(selected.channel);
+    const channels = CHANNELS.filter(c => builds.some(b => b.channel === c));
+    const build = channel === selected.channel ? selected : selectBuild(builds, channel, null) ?? selected;
+    const release = build.channel === 'release';
+    const label = release ? `v${build.version}` : `main ${shortCommit(build.commit)}`;
+    const commands = [
+        {
+            key: 'name',
+            title: release ? 'By name, the newest release' : 'By name, the newest build of main',
+            command: `\\extension install ${build.name}${release ? '' : ' main'}`,
+        },
+        ...build.files.map(file => ({
+            key: file.target,
+            title: `By URL, exactly ${label}${build.files.length > 1 ? ` for ${file.target}` : ''}`,
+            command: `\\extension install ${client.fileUrl(file.file).href}${file.sha256 == null ? '' : `#sha256=${file.sha256}`}`,
+        })),
+    ];
+    return (
+        <Section
+            title="Get started"
+            data-testid="get-started"
+            actions={channels.length > 1 && (
+                <SegmentedControl aria-label="Channel" size={SegmentedControlSize.Small} data-testid="channel-control"
+                    onChange={index => setChannel(channels[index])}>
+                    {channels.map(c => (
+                        <SegmentedControl.Button key={c} selected={channel === c}>
+                            {c === 'release' ? 'Release' : 'Main'}
+                        </SegmentedControl.Button>
+                    ))}
+                </SegmentedControl>
+            )}
+        >
+            <div className={styles.commands}>
+                {commands.map(({ key, title, command }) => (
+                    <div key={key} className={styles.command}>
+                        <span className={styles.command_title}>{title}</span>
+                        <CodeBox wrap code={command} copyLabel="Copy the command" />
+                    </div>
+                ))}
+            </div>
+        </Section>
+    );
+}
+
+function OverviewTab(props: { builds: ExtensionBuild[]; build: ExtensionBuild; client: RegistryClient }): React.ReactElement {
+    const { builds, build, client } = props;
     return (
         <>
             <Section title="About" data-testid="about">
@@ -82,6 +132,7 @@ function OverviewTab(props: { build: ExtensionBuild; client: RegistryClient }): 
                     ['Published', <span key="published" title={formatAgo(build.published)}>{formatDateTime(build.published)}</span>],
                 ]} />
             </Section>
+            <GetStartedSection key={buildKey(build)} builds={builds} selected={build} client={client} />
             <Section title="Files" flush data-testid="files">
                 <ResponsiveTable
                     aria-label="Files"
@@ -245,7 +296,7 @@ export function ExtensionPage(): React.ReactElement {
     } else {
         content = (
             <>
-                {params.tab === 'overview' && <OverviewTab build={build} client={client} />}
+                {params.tab === 'overview' && <OverviewTab builds={all} build={build} client={client} />}
                 {params.tab === 'functions' && <FunctionsTab build={build} />}
                 {params.tab === 'settings' && <SettingsTab build={build} />}
                 {params.tab === 'examples' && <ExamplesTab build={build} />}
@@ -271,23 +322,10 @@ export function ExtensionPage(): React.ReactElement {
         selected: key === params.tab,
         onSelect: () => params.update({ tab: key === 'overview' ? null : key }),
     }));
-    const channels = all == null ? [] : CHANNELS.filter(c => all.some(b => b.channel === c));
 
-    const actions = extension != null ? (
-        <>
-            {build != null && channels.length > 1 && (
-                <SegmentedControl aria-label="Channel" size={SegmentedControlSize.Small} data-testid="channel-control"
-                    onChange={index => params.update({ channel: channels[index] === 'release' ? null : channels[index], commit: null })}>
-                    {channels.map(c => (
-                        <SegmentedControl.Button key={c} selected={build.channel === c}>
-                            {c === 'release' ? 'Release' : 'Main'}
-                        </SegmentedControl.Button>
-                    ))}
-                </SegmentedControl>
-            )}
-            <Button size={ButtonSize.Small} leadingVisual={SyncIcon} onClick={reloadBuilds}>Reload</Button>
-        </>
-    ) : undefined;
+    const actions = extension != null
+        ? <Button size={ButtonSize.Small} leadingVisual={SyncIcon} onClick={reloadBuilds}>Reload</Button>
+        : undefined;
 
     return (
         <Page

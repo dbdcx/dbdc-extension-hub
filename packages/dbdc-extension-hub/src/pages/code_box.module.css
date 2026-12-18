@@ -22,3 +22,8 @@
     line-height: 1.6;
     user-select: text;
 }
+
+.text_wrap {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

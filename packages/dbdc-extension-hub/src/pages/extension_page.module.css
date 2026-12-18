@@ -56,6 +56,25 @@
     text-overflow: ellipsis;
 }
 
+/* The commands that install the extension, each with a title above its box */
+.commands {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.command {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.command_title {
+    color: var(--color_fg_muted);
+    font-size: var(--font_size_caption);
+}
+
 .skeleton {
     height: 120px;
 }

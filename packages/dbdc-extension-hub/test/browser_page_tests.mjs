@@ -79,11 +79,30 @@ const TESTS = {
         await page.waitForSelector('[data-testid="about"]');
         await expectEqual(texts(page, 'header [data-channel]'), ['v0.0.0'], 'the build of a row');
 
-        await page.locator('[data-testid="channel-control"] button', { hasText: 'Main' }).click();
+        await page.click('[data-page-tab="builds"]');
+        await page.click('[data-testid="builds"] tbody tr:nth-child(3)');
         await expectEqual(texts(page, 'header [data-channel]'), ['main 913e8df'], 'the build of main');
 
         await page.click('[data-testid="back"]');
         await expectEqual(cards(page), ['excel', 'snowflake', 'tpch'], 'the cards after the way back');
+    },
+
+    async 'shows the commands that install an extension'({ page, open }) {
+        // The commands with the URL of the WebAssembly relative to the registry
+        const commands = async () => (await texts(page, '[data-testid="get-started"] pre')())
+            .map(command => command.replace(/http:\/\/[^/]+\//, '<registry>/'));
+        await open('#/extensions/tpch');
+        await page.waitForSelector('[data-testid="get-started"]', { timeout: TIMEOUT });
+        await expectEqual(commands, [
+            '\\extension install tpch',
+            '\\extension install <registry>/extensions/tpch/release/442cb6842c93740c90b590f5c5940547009007c9b6433fea14f17ef5bdc34704/tpch-wasm32-wasip1.wasm#sha256=4307ebc2f3a4dc5ccc72d60a91dbbac30c3d2a02b662e702982d0587724a5448',
+        ], 'the commands of the release');
+        await page.locator('[data-testid="channel-control"] button', { hasText: 'Main' }).click();
+        await expectEqual(commands, [
+            '\\extension install tpch main',
+            '\\extension install <registry>/extensions/tpch/main/913e8df29b2dd3ea8e4e08e3e99f80dfe5fa63041df8177a34bd4099d635cbf1/tpch-wasm32-wasip1.wasm#sha256=4307ebc2f3a4dc5ccc72d60a91dbbac30c3d2a02b662e702982d0587724a5448',
+        ], 'the commands of the build of main');
+        await expectEqual(texts(page, 'header [data-channel]'), ['v0.0.1'], 'the page stays on the release');
     },
 
     async 'shows the logos of the extensions for the color scheme'({ page, open }) {
@@ -107,7 +126,8 @@ const TESTS = {
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
         const header = () => page.locator('header [data-logo]').evaluate(element => element.dataset.logo.split('/').pop() || element.textContent);
         await expectEqual(header, 'T', 'the logo of the release');
-        await page.locator('[data-testid="channel-control"] button', { hasText: 'Main' }).click();
+        await page.click('[data-page-tab="builds"]');
+        await page.click('[data-testid="builds"] tbody tr:nth-child(3)');
         await expectEqual(header, 'logo-dark-theme.svg', 'the logo of the build of main');
     },
 
