@@ -75,13 +75,14 @@ const TESTS = {
 
         await page.click('[data-page-tab="builds"]');
         await expectEqual(texts(page, '[data-testid="builds"] tbody [data-channel]'), ['v0.0.1', 'v0.0.0'], 'the builds of the release');
-        await expectEqual(texts(page, '[data-testid="builds"] tr[aria-current]:has(svg) [data-channel]'), ['v0.0.1'], 'the check of the build of the page');
+        const current = texts(page, '[data-testid="builds"] tr[aria-current] [data-channel]');
+        await expectEqual(current, ['v0.0.1'], 'the build of the page');
+        // A row chooses the build and keeps the tab
         await page.click('[data-testid="builds"] tbody tr:nth-child(2)');
-        await page.waitForSelector('[data-testid="about"]');
-        await expectEqual(texts(page, 'header [data-channel]'), ['v0.0.0'], 'the build of a row');
+        await expectEqual(current, ['v0.0.0'], 'the build of a row');
+        await expectEqual(texts(page, 'header [data-channel]'), ['v0.0.0'], 'the build of a row in the header');
 
-        // The switch keeps the tab and shows the builds of its channel
-        await page.click('[data-page-tab="builds"]');
+        // The switch keeps the tab too and shows the builds of its channel
         await page.locator('[data-testid="channel-control"] button', { hasText: 'Main' }).click();
         await expectEqual(texts(page, '[data-testid="builds"] tbody [data-channel]'), ['main 913e8df'], 'the builds of main');
         await expectEqual(texts(page, 'header [data-channel]'), ['main 913e8df'], 'the build of main');

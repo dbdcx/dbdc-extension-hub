@@ -5,8 +5,9 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, ButtonSize } from '@akohn/dashql-react/components/button';
 import { SegmentedControl, SegmentedControlSize } from '@akohn/dashql-react/components/segmented_control';
 import { Placeholder } from './placeholder.js';
-import { CheckIcon, SyncIcon } from '@akohn/dashql-react/components/symbol_icon';
+import { SyncIcon } from '@akohn/dashql-react/components/symbol_icon';
 import { Tag, TagVariant } from '@akohn/dashql-react/components/tag';
+import { classNames } from '@akohn/dashql-react/dom/classnames';
 
 import { useExtensionBuilds, useExtensions, useRegistryClient, useRegistrySetup } from '../registry/registry_provider.js';
 import type { RegistryClient } from '../registry/registry_client.js';
@@ -184,7 +185,7 @@ function ExamplesTab(props: { build: ExtensionBuild }): React.ReactElement {
     return <>{props.build.examples.map((example, i) => <ExampleSection key={i} example={example} />)}</>;
 }
 
-/// The builds of the channel, a check marks the one that the page shows
+/// The builds of the channel, one of which the page shows: a row chooses it for all tabs
 function BuildsTab(props: { builds: ExtensionBuild[]; selected: ExtensionBuild; onSelect: (build: ExtensionBuild) => void }): React.ReactElement {
     return (
         <Section flush data-testid="builds">
@@ -198,8 +199,8 @@ function BuildsTab(props: { builds: ExtensionBuild[]; selected: ExtensionBuild; 
                     {
                         key: 'version', header: 'Build', narrow: 'title', width: '150px', render: build => (
                             <span className={styles.build}>
+                                <span className={classNames(styles.radio, buildKey(build) === buildKey(props.selected) && styles.radio_selected)} aria-hidden="true" />
                                 <BuildLabel build={build} />
-                                {buildKey(build) === buildKey(props.selected) && <CheckIcon className={styles.build_shown} size={14} />}
                             </span>
                         ),
                     },
@@ -297,7 +298,6 @@ export function ExtensionPage(): React.ReactElement {
                     <BuildsTab builds={ofChannel} selected={build} onSelect={selected => params.update({
                         channel: selected.channel === 'release' ? null : selected.channel,
                         commit: selected.commit,
-                        tab: null,
                     })} />
                 )}
                 <QueryInfo result={builds.result} />
