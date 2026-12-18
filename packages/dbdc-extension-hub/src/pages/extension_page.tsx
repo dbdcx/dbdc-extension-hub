@@ -62,15 +62,11 @@ function ExampleSection(props: { example: ExtensionExample }): React.ReactElemen
     );
 }
 
-/// The commands of the shell that install the extension from a channel: by its name, the newest build of the channel, and
-/// by the URL of the WebAssembly of a target, with its digest as the fragment #sha256=, to check the file against. The
-/// URL is of the build that the page shows, or of the latest build of another channel. The channel is one of the box, the
-/// page stays on its build.
-function GetStartedSection(props: { builds: ExtensionBuild[]; selected: ExtensionBuild; client: RegistryClient }): React.ReactElement {
-    const { builds, selected, client } = props;
-    const [channel, setChannel] = React.useState(selected.channel);
-    const channels = CHANNELS.filter(c => builds.some(b => b.channel === c));
-    const build = channel === selected.channel ? selected : selectBuild(builds, channel, null) ?? selected;
+/// The commands of the shell that install the extension: by its name, the newest build of the channel, and by the URL of
+/// the WebAssembly of a target, the build that the page shows, with its digest as the fragment #sha256=, to check the file
+/// against
+function GetStartedSection(props: { build: ExtensionBuild; client: RegistryClient }): React.ReactElement {
+    const { build, client } = props;
     const release = build.channel === 'release';
     const label = release ? `v${build.version}` : `main ${shortCommit(build.commit)}`;
     const commands = [
@@ -86,20 +82,7 @@ function GetStartedSection(props: { builds: ExtensionBuild[]; selected: Extensio
         })),
     ];
     return (
-        <Section
-            title="Get started"
-            data-testid="get-started"
-            actions={channels.length > 1 && (
-                <SegmentedControl aria-label="Channel" size={SegmentedControlSize.Small} data-testid="channel-control"
-                    onChange={index => setChannel(channels[index])}>
-                    {channels.map(c => (
-                        <SegmentedControl.Button key={c} selected={channel === c}>
-                            {c === 'release' ? 'Release' : 'Main'}
-                        </SegmentedControl.Button>
-                    ))}
-                </SegmentedControl>
-            )}
-        >
+        <Section title="Get started" data-testid="get-started">
             <div className={styles.commands}>
                 {commands.map(({ key, title, command }) => (
                     <div key={key} className={styles.command}>
@@ -112,8 +95,8 @@ function GetStartedSection(props: { builds: ExtensionBuild[]; selected: Extensio
     );
 }
 
-function OverviewTab(props: { builds: ExtensionBuild[]; build: ExtensionBuild; client: RegistryClient }): React.ReactElement {
-    const { builds, build, client } = props;
+function OverviewTab(props: { build: ExtensionBuild; client: RegistryClient }): React.ReactElement {
+    const { build, client } = props;
     return (
         <>
             <Section title="About" data-testid="about">
@@ -132,7 +115,7 @@ function OverviewTab(props: { builds: ExtensionBuild[]; build: ExtensionBuild; c
                     ['Published', <span key="published" title={formatAgo(build.published)}>{formatDateTime(build.published)}</span>],
                 ]} />
             </Section>
-            <GetStartedSection key={buildKey(build)} builds={builds} selected={build} client={client} />
+            <GetStartedSection build={build} client={client} />
             <Section title="Files" flush data-testid="files">
                 <ResponsiveTable
                     aria-label="Files"
@@ -212,7 +195,6 @@ function BuildsTab(props: { builds: ExtensionBuild[]; selected: ExtensionBuild; 
                 onRowClick={props.onSelect}
                 columns={[
                     { key: 'version', header: 'Build', narrow: 'title', width: '150px', render: build => <BuildLabel build={build} /> },
-                    { key: 'channel', header: 'Channel', width: '90px', render: build => build.channel },
                     { key: 'commit', header: 'Commit', mono: true, width: '100px', render: build => shortCommit(build.commit) },
                     { key: 'contract', header: 'Contract', mono: true, width: '90px', render: build => build.contract },
                     {
@@ -269,6 +251,9 @@ export function ExtensionPage(): React.ReactElement {
 
     const all = builds?.status === 'ready' ? builds.result.value : null;
     const build = all == null ? null : selectBuild(all, params.channel, params.commit);
+    // The page is about one channel, that of the build: the switch in the header leads to the other one
+    const channels = all == null ? [] : CHANNELS.filter(c => all.some(b => b.channel === c));
+    const ofChannel = all == null || build == null ? [] : all.filter(b => b.channel === build.channel);
 
     let content: React.ReactNode;
     if (setup.status !== 'ready' || client == null) {
@@ -296,12 +281,12 @@ export function ExtensionPage(): React.ReactElement {
     } else {
         content = (
             <>
-                {params.tab === 'overview' && <OverviewTab builds={all} build={build} client={client} />}
+                {params.tab === 'overview' && <OverviewTab build={build} client={client} />}
                 {params.tab === 'functions' && <FunctionsTab build={build} />}
                 {params.tab === 'settings' && <SettingsTab build={build} />}
                 {params.tab === 'examples' && <ExamplesTab build={build} />}
                 {params.tab === 'builds' && (
-                    <BuildsTab builds={all} selected={build} onSelect={selected => params.update({
+                    <BuildsTab builds={ofChannel} selected={build} onSelect={selected => params.update({
                         channel: selected.channel === 'release' ? null : selected.channel,
                         commit: selected.commit,
                         tab: null,
@@ -318,14 +303,28 @@ export function ExtensionPage(): React.ReactElement {
         count: key === 'functions' ? build.functions.length
             : key === 'settings' ? build.settings.length
                 : key === 'examples' ? build.examples.length
-                    : key === 'builds' ? all.length : undefined,
+                    : key === 'builds' ? ofChannel.length : undefined,
         selected: key === params.tab,
         onSelect: () => params.update({ tab: key === 'overview' ? null : key }),
     }));
 
-    const actions = extension != null
-        ? <Button size={ButtonSize.Small} leadingVisual={SyncIcon} onClick={reloadBuilds}>Reload</Button>
-        : undefined;
+    const actions = extension != null ? (
+        <>
+            {build != null && channels.length > 1 && (
+                <SegmentedControl aria-label="Channel" size={SegmentedControlSize.Small} data-testid="channel-control"
+                    onChange={index => params.update({ channel: channels[index], commit: null })}>
+                    {channels.map(c => (
+                        <SegmentedControl.Button key={c} selected={build.channel === c}>
+                            {c === 'release' ? 'Release' : 'Main'}
+                        </SegmentedControl.Button>
+                    ))}
+                </SegmentedControl>
+            )}
+            <Button size={ButtonSize.Small} leadingVisual={SyncIcon} onClick={reloadBuilds} aria-label="Reload">
+                <span className={styles.reload_label}>Reload</span>
+            </Button>
+        </>
+    ) : undefined;
 
     return (
         <Page

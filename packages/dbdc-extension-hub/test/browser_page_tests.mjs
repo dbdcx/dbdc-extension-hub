@@ -74,17 +74,27 @@ const TESTS = {
         await expectEqual(texts(page, '[data-testid="example"] pre'), ['CREATE TABLE lineitem AS SELECT * FROM tpch_lineitem(1);'], 'the statements of the example');
 
         await page.click('[data-page-tab="builds"]');
-        await expectEqual(texts(page, '[data-testid="builds"] tbody [data-channel]'), ['v0.0.1', 'v0.0.0', 'main 913e8df'], 'the builds');
+        await expectEqual(texts(page, '[data-testid="builds"] tbody [data-channel]'), ['v0.0.1', 'v0.0.0'], 'the builds of the release');
         await page.click('[data-testid="builds"] tbody tr:nth-child(2)');
         await page.waitForSelector('[data-testid="about"]');
         await expectEqual(texts(page, 'header [data-channel]'), ['v0.0.0'], 'the build of a row');
 
+        // The switch keeps the tab and shows the builds of its channel
         await page.click('[data-page-tab="builds"]');
-        await page.click('[data-testid="builds"] tbody tr:nth-child(3)');
+        await page.locator('[data-testid="channel-control"] button', { hasText: 'Main' }).click();
+        await expectEqual(texts(page, '[data-testid="builds"] tbody [data-channel]'), ['main 913e8df'], 'the builds of main');
         await expectEqual(texts(page, 'header [data-channel]'), ['main 913e8df'], 'the build of main');
 
         await page.click('[data-testid="back"]');
         await expectEqual(cards(page), ['excel', 'snowflake', 'tpch'], 'the cards after the way back');
+    },
+
+    async 'keeps the title of an extension next to the switch of the channel on a phone'({ page, open }) {
+        await page.setViewportSize({ width: 390, height: 800 });
+        await open('#/extensions/tpch?channel=main');
+        await page.waitForSelector('[data-testid="channel-control"]', { timeout: TIMEOUT });
+        const whole = () => page.locator('h1').evaluate(title => title.clientWidth > 0 && title.scrollWidth <= title.clientWidth);
+        await expectEqual(whole, true, 'the whole title');
     },
 
     async 'shows the commands that install an extension'({ page, open }) {
@@ -102,7 +112,7 @@ const TESTS = {
             '\\extension install tpch main',
             '\\extension install <registry>/extensions/tpch/main/913e8df29b2dd3ea8e4e08e3e99f80dfe5fa63041df8177a34bd4099d635cbf1/tpch-wasm32-wasip1.wasm#sha256=4307ebc2f3a4dc5ccc72d60a91dbbac30c3d2a02b662e702982d0587724a5448',
         ], 'the commands of the build of main');
-        await expectEqual(texts(page, 'header [data-channel]'), ['v0.0.1'], 'the page stays on the release');
+        await expectEqual(texts(page, 'header [data-channel]'), ['main 913e8df'], 'the header of the build of main');
     },
 
     async 'shows the logos of the extensions for the color scheme'({ page, open }) {
@@ -126,8 +136,7 @@ const TESTS = {
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
         const header = () => page.locator('header [data-logo]').evaluate(element => element.dataset.logo.split('/').pop() || element.textContent);
         await expectEqual(header, 'T', 'the logo of the release');
-        await page.click('[data-page-tab="builds"]');
-        await page.click('[data-testid="builds"] tbody tr:nth-child(3)');
+        await page.locator('[data-testid="channel-control"] button', { hasText: 'Main' }).click();
         await expectEqual(header, 'logo-dark-theme.svg', 'the logo of the build of main');
     },
 

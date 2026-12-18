@@ -87,9 +87,11 @@
     color: var(--color_danger_fg);
 }
 
-/* A phone keeps the title and the label of the build, the name of the extension is in the overview */
+/* A phone keeps the title, the switch of the channel and the icon to reload: the name and the build are in the overview */
 @media only screen and (max-width: 839px) {
-    .title_name {
+    .title_name,
+    .title_build,
+    .reload_label {
         display: none;
     }
 }
