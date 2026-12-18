@@ -79,6 +79,9 @@ const TESTS = {
 
         await page.locator('[data-testid="channel-control"] button', { hasText: 'Main' }).click();
         await expectEqual(texts(page, 'header [data-channel]'), ['main 913e8df'], 'the build of main');
+
+        await page.click('[data-testid="back"]');
+        await expectEqual(cards(page), ['excel', 'snowflake', 'tpch'], 'the cards after the way back');
     },
 
     async 'shows the logos of the extensions for the color scheme'({ page, open }) {

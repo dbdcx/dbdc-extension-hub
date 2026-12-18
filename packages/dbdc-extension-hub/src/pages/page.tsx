@@ -3,6 +3,8 @@
 // a list of rows when its container is as narrow as a phone.
 import * as React from 'react';
 import { IndicatorStatus, StatusIndicator } from '@akohn/dashql-react/components/status_indicator';
+import { ButtonSize, ButtonVariant, IconButton } from '@akohn/dashql-react/components/button';
+import { SymbolIcon } from '@akohn/dashql-react/components/symbol_icon';
 import { classNames } from '@akohn/dashql-react/dom/classnames';
 
 import * as styles from './page.module.css';
@@ -64,12 +66,14 @@ interface PageProps {
     description: React.ReactNode;
     /// The buttons at the end of the header
     actions?: React.ReactNode;
-    /// A link back, e.g. from an extension to the list
+    /// A button back in front of the title, e.g. from an extension to the list
     back?: { label: string; onClick: () => void };
     /// The parts of a page as tabs below the header
     tabs?: Tab[];
     children: React.ReactNode;
 }
+
+const ChevronLeftIcon = SymbolIcon('chevron_left_16');
 
 /// A page: a white card in front of the chrome, its header with the title, and the content
 export function Page(props: PageProps): React.ReactElement {
@@ -78,12 +82,12 @@ export function Page(props: PageProps): React.ReactElement {
             <div className={styles.card}>
                 <header className={styles.header}>
                     <div className={styles.header_text}>
-                        {props.back != null && (
-                            <button type="button" className={styles.back} onClick={props.back.onClick}>
-                                ‹ {props.back.label}
-                            </button>
-                        )}
                         <div className={styles.title_row}>
+                            {props.back != null && (
+                                <IconButton variant={ButtonVariant.Invisible} size={ButtonSize.Small} className={styles.back} aria-label={`Back to ${props.back.label}`} onClick={props.back.onClick} data-testid="back">
+                                    <ChevronLeftIcon size={16} />
+                                </IconButton>
+                            )}
                             {props.icon}
                             <h1 className={styles.title}>{props.title}</h1>
                             {props.badges}

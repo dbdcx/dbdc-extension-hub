@@ -84,19 +84,10 @@
     min-width: 0;
 }
 
+/* The button has no frame: its icon lines up with the content below, closer to the title */
 .back {
-    padding: 0;
-    margin: 0 0 4px;
-    border: none;
-    background: none;
-    color: var(--color_accent_fg);
-    font: inherit;
-    font-size: var(--font_size_small);
-    cursor: pointer;
-}
-
-.back:hover {
-    text-decoration: underline;
+    flex-shrink: 0;
+    margin: 0 -6px 0 -8px;
 }
 
 .title_row {
@@ -171,13 +162,9 @@
     .header_text {
         display: contents;
     }
-    .back,
     .description,
     .tabs {
         grid-column: 1 / -1;
-    }
-    .back {
-        justify-self: start;
     }
     .title_row {
         grid-column: 1;

@@ -292,7 +292,7 @@ export function ExtensionPage(): React.ReactElement {
     return (
         <Page
             id="extension"
-            back={{ label: 'Extensions', onClick: () => navigate('/') }}
+            back={{ label: 'the extensions', onClick: () => navigate('/') }}
             title={build?.title ?? extension?.title ?? name}
             icon={extension != null && <ExtensionLogo logo={build != null ? build.logo : extension.logo} title={build?.title ?? extension.title} size={22} />}
             badges={(
