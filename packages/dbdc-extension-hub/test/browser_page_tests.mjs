@@ -44,16 +44,15 @@ const TESTS = {
         await expectEqual(await page.locator('[data-stat]').count(), 0, 'no tiles of statistics');
     },
 
-    async 'searches and filters the extensions'({ page, open }) {
+    async 'searches the extensions'({ page, open }) {
         await open('#/');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         await page.fill('[data-testid="extension-search"] input, input[data-testid="extension-search"]', 'snow');
         await expectEqual(cards(page),
             ['snowflake'], 'the cards of the search');
         await page.fill('[data-testid="extension-search"] input, input[data-testid="extension-search"]', '');
-        await page.getByRole('button', { name: 'Main', exact: true }).click();
         await expectEqual(cards(page),
-            ['tpch'], 'the extensions with builds of main');
+            ['excel', 'snowflake', 'tpch'], 'the cards without a search');
     },
 
     async 'shows an extension with its functions, examples and builds'({ page, open }) {

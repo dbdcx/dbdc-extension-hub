@@ -1,14 +1,13 @@
-// The extensions of the registry: dbdcx-extensions.parquet as cards, with a search and the channels
+// The extensions of the registry: dbdcx-extensions.parquet as cards, with a search
 import * as React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button, ButtonSize, ButtonVariant } from '@akohn/dashql-react/components/button';
-import { SegmentedControl, SegmentedControlSize } from '@akohn/dashql-react/components/segmented_control';
 import { Placeholder } from './placeholder.js';
 import { SearchIcon, SyncIcon, CodeIcon } from '@akohn/dashql-react/components/symbol_icon';
 import { TextInput } from '@akohn/dashql-react/components/text_input';
 
 import { useExtensions, useRegistrySetup } from '../registry/registry_provider.js';
-import { matchesSearch, type Channel, type Extension } from '../registry/registry_rows.js';
+import { matchesSearch, type Extension } from '../registry/registry_rows.js';
 import { ExtensionLogo } from './extension_logo.js';
 import { formatAgo, formatDate } from './format.js';
 import { Page, Section, Toolbar } from './page.js';
@@ -16,12 +15,9 @@ import { QueryInfo } from './query_info.js';
 import { SetupStatus } from './setup_status.js';
 import * as styles from './extension_list_page.module.css';
 
-type ChannelFilter = 'all' | Channel;
-const FILTERS: [ChannelFilter, string][] = [['all', 'All'], ['release', 'Releases'], ['main', 'Main']];
-
 /// The path of the page of an extension
-export function extensionPath(name: string, channel?: Channel): string {
-    return `/extensions/${encodeURIComponent(name)}${channel != null && channel !== 'release' ? `?channel=${channel}` : ''}`;
+function extensionPath(name: string): string {
+    return `/extensions/${encodeURIComponent(name)}`;
 }
 
 /// An extension as a card, a link to its page
@@ -54,21 +50,19 @@ export function ExtensionListPage(): React.ReactElement {
     const [extensions, reload] = useExtensions();
     const [params, setParams] = useSearchParams();
     const search = params.get('q') ?? '';
-    const filter = (FILTERS.find(([key]) => key === params.get('channel'))?.[0]) ?? 'all';
     const [showQuery, setShowQuery] = React.useState(false);
 
-    const update = (key: string, value: string | null) => setParams(current => {
+    const updateSearch = (value: string) => setParams(current => {
         const next = new URLSearchParams(current);
-        if (value == null || value === '') next.delete(key);
-        else next.set(key, value);
+        if (value === '') next.delete('q');
+        else next.set('q', value);
         return next;
     }, { replace: true });
 
     const ready = extensions?.status === 'ready' ? extensions.result : null;
     const shown = React.useMemo(
-        () => (ready?.value ?? []).filter(extension => matchesSearch(extension, search)
-            && (filter === 'all' || extension.channels.some(channel => channel.channel === filter))),
-        [ready, search, filter],
+        () => (ready?.value ?? []).filter(extension => matchesSearch(extension, search)),
+        [ready, search],
     );
 
     const actions = setup.status === 'ready' ? (
@@ -108,16 +102,10 @@ export function ExtensionListPage(): React.ReactElement {
                                 placeholder="Search the extensions"
                                 aria-label="Search the extensions"
                                 value={search}
-                                onChange={event => update('q', event.target.value)}
+                                onChange={event => updateSearch(event.target.value)}
                                 data-testid="extension-search"
                             />
                         </div>
-                        <SegmentedControl aria-label="Channel" size={SegmentedControlSize.Small}
-                            onChange={index => update('channel', FILTERS[index][0] === 'all' ? null : FILTERS[index][0])}>
-                            {FILTERS.map(([key, label]) => (
-                                <SegmentedControl.Button key={key} selected={filter === key}>{label}</SegmentedControl.Button>
-                            ))}
-                        </SegmentedControl>
                     </Toolbar>
                     {shown.length === 0
                         ? <div className={styles.empty}>No extension matches.</div>
