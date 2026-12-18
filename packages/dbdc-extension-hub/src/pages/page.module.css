@@ -473,6 +473,33 @@
     }
 }
 
+/* The pairs next to each other, they wrap. A phone has two columns. */
+.key_values_dense {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 32px;
+    margin: -4px 0;
+    font-size: var(--font_size_small);
+}
+
+.key_values_dense dt {
+    color: var(--color_fg_muted);
+    font-size: var(--font_size_caption);
+}
+
+.key_values_dense dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+@media only screen and (max-width: 839px) {
+    .key_values_dense {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 16px;
+    }
+}
+
 /* Toolbar */
 
 .toolbar {

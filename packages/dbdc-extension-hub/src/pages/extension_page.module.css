@@ -21,6 +21,11 @@
     line-height: 1.5;
 }
 
+.about_description {
+    margin: -4px 0 16px;
+    line-height: 1.5;
+}
+
 .text:last-child {
     margin-bottom: 0;
 }

@@ -61,6 +61,8 @@ const TESTS = {
         await page.click('[data-extension="tpch"]');
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
         await expectEqual(texts(page, 'h1'), ['TPC-H'], 'the title');
+        await expectEqual(async () => (await texts(page, '[data-testid="about"] p')())[0]?.startsWith('Generates the tables of TPC-H'),
+            true, 'the description');
         await expectEqual(texts(page, '[data-page-tab="functions"] span'), ['8'], 'the number of functions');
 
         await page.click('[data-page-tab="functions"]');

@@ -63,7 +63,7 @@ interface PageProps {
     icon?: React.ReactNode;
     /// Next to the title, e.g. tags
     badges?: React.ReactNode;
-    description: React.ReactNode;
+    description?: React.ReactNode;
     /// The buttons at the end of the header
     actions?: React.ReactNode;
     /// A button back in front of the title, e.g. from an extension to the list
@@ -92,7 +92,7 @@ export function Page(props: PageProps): React.ReactElement {
                             <h1 className={styles.title}>{props.title}</h1>
                             {props.badges}
                         </div>
-                        <p className={styles.description}>{props.description}</p>
+                        {props.description != null && <p className={styles.description}>{props.description}</p>}
                     </div>
                     {props.actions != null && <div className={styles.header_actions}>{props.actions}</div>}
                     {props.tabs != null && <TabBar aria-label="Parts of the page" tabs={props.tabs} />}
@@ -254,8 +254,21 @@ export function ResponsiveTable<Row>(props: ResponsiveTableProps<Row>): React.Re
     return <div ref={ref} className={styles.table_container}>{body}</div>;
 }
 
-/// A list of label and value pairs
-export function KeyValueList(props: { items: [string, React.ReactNode][] }): React.ReactElement {
+/// A list of label and value pairs, a row each. A dense one has short values: the pairs are next to each other, the
+/// label above its value.
+export function KeyValueList(props: { items: [string, React.ReactNode][]; dense?: boolean }): React.ReactElement {
+    if (props.dense) {
+        return (
+            <dl className={styles.key_values_dense}>
+                {props.items.map(([key, value]) => (
+                    <div key={key}>
+                        <dt>{key}</dt>
+                        <dd>{value}</dd>
+                    </div>
+                ))}
+            </dl>
+        );
+    }
     return (
         <dl className={styles.key_values}>
             {props.items.map(([key, value]) => (

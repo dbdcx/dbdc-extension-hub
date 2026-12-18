@@ -67,10 +67,11 @@ function OverviewTab(props: { build: ExtensionBuild; client: RegistryClient }): 
     return (
         <>
             <Section title="About" data-testid="about">
-                <KeyValueList items={[
+                {build.description !== '' && <p className={styles.about_description}>{build.description}</p>}
+                <KeyValueList dense items={[
                     ['Name', <code key="name" className={styles.mono}>{build.name}</code>],
                     ['Repository', <GitHubLink key="repository" repository={build.repository}>{build.repository}</GitHubLink>],
-                    ['Channel', build.channel === 'release' ? 'Release, a build of a tag' : 'Main, a build of a commit of main'],
+                    ['Channel', build.channel === 'release' ? 'Release' : 'Main'],
                     ['Version', <span key="version">{build.version}{isPreRelease(build.version) ? ' (pre-release)' : ''}</span>],
                     ['Commit', (
                         <GitHubLink key="commit" repository={build.repository} path={`/commit/${build.commit}`}>
@@ -103,7 +104,6 @@ function OverviewTab(props: { build: ExtensionBuild; client: RegistryClient }): 
                     ]}
                 />
             </Section>
-            {build.examples.length > 0 && <ExampleSection example={build.examples[0]} />}
         </>
     );
 }
@@ -301,7 +301,6 @@ export function ExtensionPage(): React.ReactElement {
                     {build != null && <BuildLabel className={styles.title_build} build={build} />}
                 </>
             )}
-            description={build?.description ?? extension?.description ?? ''}
             actions={actions}
             tabs={tabs}
         >
