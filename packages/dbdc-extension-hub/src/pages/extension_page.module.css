@@ -56,6 +56,18 @@
     text-overflow: ellipsis;
 }
 
+/* A build of the table, with a check if the page shows it */
+.build {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.build_shown {
+    flex-shrink: 0;
+    color: var(--color_accent_fg);
+}
+
 /* The commands that install the extension, each with a title above its box */
 .commands {
     display: flex;

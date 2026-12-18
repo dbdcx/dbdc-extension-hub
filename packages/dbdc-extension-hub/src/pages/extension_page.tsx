@@ -5,7 +5,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, ButtonSize } from '@akohn/dashql-react/components/button';
 import { SegmentedControl, SegmentedControlSize } from '@akohn/dashql-react/components/segmented_control';
 import { Placeholder } from './placeholder.js';
-import { SyncIcon } from '@akohn/dashql-react/components/symbol_icon';
+import { CheckIcon, SyncIcon } from '@akohn/dashql-react/components/symbol_icon';
 import { Tag, TagVariant } from '@akohn/dashql-react/components/tag';
 
 import { useExtensionBuilds, useExtensions, useRegistryClient, useRegistrySetup } from '../registry/registry_provider.js';
@@ -184,6 +184,7 @@ function ExamplesTab(props: { build: ExtensionBuild }): React.ReactElement {
     return <>{props.build.examples.map((example, i) => <ExampleSection key={i} example={example} />)}</>;
 }
 
+/// The builds of the channel, a check marks the one that the page shows
 function BuildsTab(props: { builds: ExtensionBuild[]; selected: ExtensionBuild; onSelect: (build: ExtensionBuild) => void }): React.ReactElement {
     return (
         <Section flush data-testid="builds">
@@ -194,7 +195,14 @@ function BuildsTab(props: { builds: ExtensionBuild[]; selected: ExtensionBuild; 
                 selectedKey={buildKey(props.selected)}
                 onRowClick={props.onSelect}
                 columns={[
-                    { key: 'version', header: 'Build', narrow: 'title', width: '150px', render: build => <BuildLabel build={build} /> },
+                    {
+                        key: 'version', header: 'Build', narrow: 'title', width: '150px', render: build => (
+                            <span className={styles.build}>
+                                <BuildLabel build={build} />
+                                {buildKey(build) === buildKey(props.selected) && <CheckIcon className={styles.build_shown} size={14} />}
+                            </span>
+                        ),
+                    },
                     { key: 'commit', header: 'Commit', mono: true, width: '100px', render: build => shortCommit(build.commit) },
                     { key: 'contract', header: 'Contract', mono: true, width: '90px', render: build => build.contract },
                     {

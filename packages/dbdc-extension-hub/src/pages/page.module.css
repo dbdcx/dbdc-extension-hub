@@ -311,14 +311,6 @@
     outline-offset: -2px;
 }
 
-.row_selected,
-.row_selected .list_button,
-.row_selected:hover td,
-.row_selected .list_button:hover {
-    background: var(--color_bg_selected);
-    color: var(--color_fg);
-}
-
 .table_empty {
     padding: 24px 16px;
     color: var(--color_fg_muted);

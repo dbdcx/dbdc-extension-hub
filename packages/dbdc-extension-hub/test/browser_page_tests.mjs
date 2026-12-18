@@ -75,6 +75,7 @@ const TESTS = {
 
         await page.click('[data-page-tab="builds"]');
         await expectEqual(texts(page, '[data-testid="builds"] tbody [data-channel]'), ['v0.0.1', 'v0.0.0'], 'the builds of the release');
+        await expectEqual(texts(page, '[data-testid="builds"] tr[aria-current]:has(svg) [data-channel]'), ['v0.0.1'], 'the check of the build of the page');
         await page.click('[data-testid="builds"] tbody tr:nth-child(2)');
         await page.waitForSelector('[data-testid="about"]');
         await expectEqual(texts(page, 'header [data-channel]'), ['v0.0.0'], 'the build of a row');

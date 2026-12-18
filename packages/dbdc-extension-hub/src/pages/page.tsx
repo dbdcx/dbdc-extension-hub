@@ -167,6 +167,7 @@ interface ResponsiveTableProps<Row> {
     rows: Row[];
     rowKey: (row: Row) => string;
     onRowClick?: (row: Row) => void;
+    /// The row of what the page shows, for assistive technology: a column marks it
     selectedKey?: string | null;
     'aria-label': string;
     /// Shown without rows
@@ -203,7 +204,7 @@ export function ResponsiveTable<Row>(props: ResponsiveTableProps<Row>): React.Re
                     </>
                 );
                 return (
-                    <li key={key} className={classNames(styles.list_row, key === props.selectedKey && styles.row_selected)}>
+                    <li key={key} className={styles.list_row} aria-current={key === props.selectedKey ? 'true' : undefined}>
                         {onRowClick != null
                             ? <button type="button" className={styles.list_button} onClick={() => onRowClick(row)}>{content}</button>
                             : content}
@@ -228,7 +229,8 @@ export function ResponsiveTable<Row>(props: ResponsiveTableProps<Row>): React.Re
                     return (
                         <tr
                             key={key}
-                            className={classNames(onRowClick != null && styles.row_clickable, key === props.selectedKey && styles.row_selected)}
+                            className={onRowClick != null ? styles.row_clickable : undefined}
+                            aria-current={key === props.selectedKey ? 'true' : undefined}
                             onClick={onRowClick == null ? undefined : () => onRowClick(row)}
                             tabIndex={onRowClick == null ? undefined : 0}
                             onKeyDown={onRowClick == null ? undefined : event => {
