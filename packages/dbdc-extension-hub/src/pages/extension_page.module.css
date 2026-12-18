@@ -7,9 +7,8 @@
     font-size: var(--font_size_caption);
 }
 
-.mono_tag {
-    flex-shrink: 0;
-    font-family: var(--font_family_mono);
+.title_build {
+    color: var(--color_fg_muted);
 }
 
 .mono {
@@ -88,7 +87,7 @@
     color: var(--color_danger_fg);
 }
 
-/* A phone keeps the title and the tag of the build, the name of the extension is in the overview */
+/* A phone keeps the title and the label of the build, the name of the extension is in the overview */
 @media only screen and (max-width: 839px) {
     .title_name {
         display: none;

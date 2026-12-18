@@ -1,0 +1,8 @@
+/* The label of a build, in the color of the text around it */
+
+.label {
+    flex-shrink: 0;
+    font-family: var(--font_family_mono);
+    font-size: var(--font_size_caption);
+    white-space: nowrap;
+}

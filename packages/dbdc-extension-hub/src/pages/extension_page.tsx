@@ -19,6 +19,7 @@ import {
     type ExtensionBuild,
     type ExtensionExample,
 } from '../registry/registry_rows.js';
+import { BuildLabel } from './build_label.js';
 import { CopyButton } from './copy_button.js';
 import { ExtensionLogo } from './extension_logo.js';
 import { formatAgo, formatDateTime } from './format.js';
@@ -38,16 +39,6 @@ function GitHubLink(props: { repository: string; path?: string; children: React.
         <a className={styles.link} href={`https://github.com/${props.repository}${props.path ?? ''}`} target="_blank" rel="noopener noreferrer">
             {props.children}
         </a>
-    );
-}
-
-/// The tag of the version of a build, e.g. v0.0.1 or main 913e8df
-function BuildTag(props: { build: ExtensionBuild }): React.ReactElement {
-    const { build } = props;
-    return (
-        <Tag variant={build.channel === 'release' ? TagVariant.Muted : TagVariant.Outline} className={styles.mono_tag} data-channel={build.channel}>
-            {build.channel === 'release' ? `v${build.version}` : `main ${shortCommit(build.commit)}`}
-        </Tag>
     );
 }
 
@@ -174,7 +165,7 @@ function BuildsTab(props: { builds: ExtensionBuild[]; selected: ExtensionBuild; 
                 selectedKey={buildKey(props.selected)}
                 onRowClick={props.onSelect}
                 columns={[
-                    { key: 'version', header: 'Build', narrow: 'title', width: '150px', render: build => <BuildTag build={build} /> },
+                    { key: 'version', header: 'Build', narrow: 'title', width: '150px', render: build => <BuildLabel build={build} /> },
                     { key: 'channel', header: 'Channel', width: '90px', render: build => build.channel },
                     { key: 'commit', header: 'Commit', mono: true, width: '100px', render: build => shortCommit(build.commit) },
                     { key: 'contract', header: 'Contract', mono: true, width: '90px', render: build => build.contract },
@@ -317,7 +308,7 @@ export function ExtensionPage(): React.ReactElement {
             badges={(
                 <>
                     {extension != null && <span className={styles.title_name}>{extension.name}</span>}
-                    {build != null && <BuildTag build={build} />}
+                    {build != null && <BuildLabel className={styles.title_build} build={build} />}
                 </>
             )}
             description={build?.description ?? extension?.description ?? ''}
