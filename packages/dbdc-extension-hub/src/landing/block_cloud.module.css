@@ -20,8 +20,8 @@
    shows it. */
 .face {
     color-scheme: dark;
-    /* The monochrome logos take the bright green of the accents, darkened */
-    color: color-mix(in srgb, var(--dbcom_accent) 64%, black);
+    /* The monochrome logos are a very dark green, like cut into the blocks */
+    color: #04211d;
     position: absolute;
     top: 0;
     left: 0;
