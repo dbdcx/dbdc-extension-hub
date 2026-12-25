@@ -20,8 +20,8 @@ year, `index.html` and `static/config.json` are revalidated.
 registry is another origin: it answers with CORS headers, which COEP accepts. The hub uses this URL for downloads
 and URL-based install commands.
 
-The routes are paths (`/extensions/tpch`). The `_redirects` of the site rewrites `/extensions/*` to the entrypoint with
-the status 200, so a reload or a link to an extension serves the app and keeps the URL. Pages applies the rules of
+The routes are paths (`/extensions`, `/extensions/tpch`). The `_redirects` of the site rewrites `/extensions` and `/extensions/*` to the
+entrypoint with the status 200, so a reload or a link to an extension serves the app and keeps the URL. Pages applies the rules of
 `_redirects` before it looks for a file, so a new route gets a rule of its own instead of one for `/*`, which would hide
 `static/`. The assets have absolute paths: the site needs the root of its domain.
 

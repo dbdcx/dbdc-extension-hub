@@ -4,8 +4,8 @@ import { useLocation, type Path } from 'react-router-dom';
 
 import { REGISTRY_PARAMETER } from '../config/app_config.js';
 
-/// The path of the list of the extensions
-export const EXTENSIONS_PATH = '/';
+/// The path of the list of the extensions, _redirects rewrites it to the entrypoint
+export const EXTENSIONS_PATH = '/extensions';
 
 /// The path of the page of an extension, _redirects rewrites it to the entrypoint
 export function extensionPath(name: string): string {

@@ -29,14 +29,14 @@ function cards(page) {
 /// The tests by name, each with a fresh page of the site with the registry of the fixture
 const TESTS = {
     async 'isolates the page with the headers of the site'({ page, open }) {
-        await open('/');
+        await open('/extensions');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         const isolated = await page.evaluate(() => globalThis.crossOriginIsolated);
         await expectEqual(isolated, true, 'the isolation of the page');
     },
 
     async 'lists the extensions of the registry'({ page, open }) {
-        await open('/');
+        await open('/extensions');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         await expectEqual(cards(page),
             ['excel', 'snowflake', 'tpch'], 'the cards');
@@ -45,7 +45,7 @@ const TESTS = {
     },
 
     async 'searches the extensions'({ page, open }) {
-        await open('/');
+        await open('/extensions');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         await page.fill('[data-testid="extension-search"] input, input[data-testid="extension-search"]', 'snow');
         await expectEqual(cards(page),
@@ -56,7 +56,7 @@ const TESTS = {
     },
 
     async 'shows an extension with its functions, examples and builds'({ page, open }) {
-        await open('/');
+        await open('/extensions');
         await page.waitForSelector('[data-extension="tpch"]', { timeout: TIMEOUT });
         await page.click('[data-extension="tpch"]');
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
@@ -135,7 +135,7 @@ const TESTS = {
             element.tagName === 'IMG'
                 ? [element.dataset.logo.split('/').pop(), element.complete && element.naturalWidth > 0]
                 : ['initial', element.textContent]);
-        await open('/');
+        await open('/extensions');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         await expectEqual(logo('tpch'), ['logo-light-theme.svg', true], 'the logo of tpch');
         await expectEqual(logo('excel'), ['logo-light-theme.svg', true], 'the logo of excel');
@@ -163,7 +163,7 @@ const TESTS = {
     },
 
     async 'shows the query of HyperDB'({ page, open }) {
-        await open('/');
+        await open('/extensions');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         const sql = page.locator('[data-testid="query-info"] pre');
         await expectEqual(() => sql.isVisible(), false, 'the query is closed');
@@ -175,7 +175,7 @@ const TESTS = {
 
     async 'keeps the path and the registry of a page over a reload and the way back'({ page, open }) {
         const location = () => page.evaluate(() => [window.location.pathname, new URLSearchParams(window.location.search).has('registry'), window.location.hash]);
-        await open('/');
+        await open('/extensions');
         await page.waitForSelector('[data-extension="tpch"]', { timeout: TIMEOUT });
         await page.click('[data-extension="tpch"]');
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
@@ -184,9 +184,19 @@ const TESTS = {
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
         await expectEqual(await page.evaluate(() => globalThis.crossOriginIsolated), true, 'the isolation of the route');
         await page.click('[data-testid="back"]');
-        await expectEqual(location, ['/', true, ''], 'the URL of the extensions');
+        await expectEqual(location, ['/extensions', true, ''], 'the URL of the extensions');
         await open('/unknown/path');
-        await expectEqual(location, ['/', true, ''], 'the URL of an unknown path');
+        await expectEqual(location, ['/extensions', true, ''], 'the URL of an unknown path');
+    },
+
+    async 'leads from the root to the list and keeps the search'({ page, open }) {
+        const location = () => page.evaluate(() => [window.location.pathname, new URLSearchParams(window.location.search).get('q'), new URLSearchParams(window.location.search).has('registry')]);
+        await open('/');
+        await expectEqual(location, ['/extensions', null, true], 'the URL of the list');
+        await open('/?q=snow');
+        await expectEqual(location, ['/extensions', 'snow', true], 'the URL of an old link to a search');
+        await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
+        await expectEqual(cards(page), ['snowflake'], 'the cards of the search');
     },
 
     async 'says that an extension is unknown'({ page, open }) {
@@ -195,7 +205,7 @@ const TESTS = {
     },
 
     async 'says that the page has no registry'({ page, openWithoutRegistry }) {
-        await openWithoutRegistry('/');
+        await openWithoutRegistry('/extensions');
         await page.waitForSelector('[data-testid="setup-unconfigured"]', { timeout: TIMEOUT });
     },
 };
