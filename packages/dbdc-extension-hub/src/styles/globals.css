@@ -11,6 +11,14 @@
     color-scheme: dark;
 }
 
+/* The cards of the dark page and the areas sunken into them (code, buttons) take the Petrol of the backdrop, like the
+   dark cards of dashql.org. The page shades that backdrop, so the cards stand out a step lighter. The dark greys of the
+   tokens look brown-green next to it. The selector is the one of the flavor, which app.tsx imports before this file. */
+:root[data-flavor="dbcom"] {
+    --color_bg_card: light-dark(var(--base_color_white), var(--chrome_bg_80));
+    --color_bg_subtle: light-dark(var(--dbcom_paper), color-mix(in srgb, var(--chrome_bg_80) 50%, var(--chrome_bg_100)));
+}
+
 :root {
     font-family: var(--font_family);
     color: var(--color_fg);

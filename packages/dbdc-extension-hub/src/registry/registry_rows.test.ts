@@ -91,7 +91,7 @@ describe('the extensions', () => {
             readExtensionChannel({ ...channelRow('tpch', 'release'), logo_light_theme: null, logo_dark_theme: null }),
         ]);
         expect(extension.channels[0].logo).toBeNull();
-        expect(extension.logo).toEqual({ lightTheme: logo.logo_light_theme, darkTheme: null });
+        expect(extension.logo).toEqual({ lightTheme: logo.logo_light_theme, darkTheme: null, monochrome: null });
         // A row of a registry from before the logo has no columns of it
         expect(readExtensionChannel(channelRow('excel', 'release')).logo).toBeNull();
     });
@@ -117,10 +117,12 @@ describe('the builds', () => {
 
     it('reads the logo of a build, the image for a light theme also for a dark one if it has none', () => {
         const build = readExtensionBuild(buildRow({ logo_light_theme: 'light.svg', logo_dark_theme: 'dark.png' }));
-        expect(build.logo).toEqual({ lightTheme: 'light.svg', darkTheme: 'dark.png' });
+        expect(build.logo).toEqual({ lightTheme: 'light.svg', darkTheme: 'dark.png', monochrome: null });
         expect(logoImage(build.logo!, 'light')).toBe('light.svg');
         expect(logoImage(build.logo!, 'dark')).toBe('dark.png');
-        expect(logoImage({ lightTheme: 'light.svg', darkTheme: null }, 'dark')).toBe('light.svg');
+        expect(logoImage({ lightTheme: 'light.svg', darkTheme: null, monochrome: null }, 'dark')).toBe('light.svg');
+        const monochrome = readExtensionBuild(buildRow({ logo_light_theme: 'light.svg', logo_monochrome: 'mono.svg' }));
+        expect(monochrome.logo).toEqual({ lightTheme: 'light.svg', darkTheme: null, monochrome: 'mono.svg' });
         expect(readExtensionBuild(buildRow()).logo).toBeNull();
     });
 

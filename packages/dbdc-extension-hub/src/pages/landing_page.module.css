@@ -1,0 +1,122 @@
+/* The landing page lies directly on the backdrop of the app, which is dark in both color schemes */
+
+.page {
+    color-scheme: dark;
+    height: 100%;
+    overflow-y: auto;
+    color: var(--dbcom_paper);
+}
+
+.banner {
+    position: relative;
+    display: grid;
+    grid-template-rows: minmax(220px, 1fr) auto;
+    justify-items: center;
+    min-height: 100%;
+}
+
+/* The room of the cloud, the canvas behind the page draws it here */
+.stage {
+    width: min(100%, 1000px);
+    margin-top: 16px;
+    pointer-events: none;
+}
+
+.content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    width: min(100%, 592px);
+    padding: 12px 16px calc(clamp(24px, 7vh, 72px) + var(--safe_area_bottom, 0px));
+}
+
+.title {
+    margin: 0;
+    font-size: clamp(1.5rem, 3.4vw, 2.125rem);
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    text-align: center;
+}
+
+.count {
+    color: var(--dbcom_accent);
+    font-variant-numeric: tabular-nums;
+}
+
+.search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    height: 52px;
+    padding: 0 6px 0 18px;
+    border: 1px solid #507579;
+    border-radius: 26px;
+    background: #102c32;
+}
+
+.search:focus-within {
+    border-color: var(--dbcom_accent);
+    box-shadow: 0 0 0 1px var(--dbcom_accent);
+}
+
+.search_icon {
+    flex-shrink: 0;
+    fill: currentColor;
+    color: #a7c1c3;
+}
+
+.search_input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+}
+
+.search_input::placeholder {
+    color: #a7c1c3;
+    opacity: 1;
+}
+
+.search_button {
+    height: 40px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--dbcom_accent);
+    color: var(--dbcom_ink);
+    font: inherit;
+    font-size: var(--font_size_small);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.search_button:hover {
+    background: #97ead6;
+}
+
+.browse {
+    color: #a7c1c3;
+    font-size: var(--font_size_small);
+    text-decoration: none;
+}
+
+.browse:hover {
+    color: var(--dbcom_accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.search_button:focus-visible,
+.browse:focus-visible {
+    outline: 2px solid var(--dbcom_accent);
+    outline-offset: 2px;
+}

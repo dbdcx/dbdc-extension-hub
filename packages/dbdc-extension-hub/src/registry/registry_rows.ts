@@ -72,6 +72,8 @@ export interface ExtensionLogo {
     lightTheme: string;
     /// Absent: the image for a light theme is shown in a dark one too
     darkTheme: string | null;
+    /// An SVG of which only the alpha channel counts, to draw the logo in a color of the page. Absent: the others are shown
+    monochrome: string | null;
 }
 
 /// The file of a target of a build
@@ -235,10 +237,11 @@ export function readFiles(row: Row): ExtensionFile[] {
     });
 }
 
-/// The logo of a row, the columns logo_light_theme and logo_dark_theme, null without one
+/// The logo of a row, the columns logo_light_theme, logo_dark_theme and logo_monochrome, null without one
 export function readLogo(row: Row): ExtensionLogo | null {
     const lightTheme = optionalText(row, 'logo_light_theme');
-    return lightTheme == null ? null : { lightTheme, darkTheme: optionalText(row, 'logo_dark_theme') };
+    if (lightTheme == null) return null;
+    return { lightTheme, darkTheme: optionalText(row, 'logo_dark_theme'), monochrome: optionalText(row, 'logo_monochrome') };
 }
 
 /// The image of a logo for a color scheme
@@ -330,12 +333,12 @@ export function registryUrl(root: URL, file: string): URL {
     return new URL(file, base);
 }
 
-/// The query of the extensions: dbdcx-extensions.parquet of the registry
+/// The query of the extensions: dbdcx-extensions.parquet of the registry. It names no columns, so it also reads a file
+/// that lacks a newer one, e.g. logo_monochrome.
 export function extensionsQuery(root: URL): string {
     const url = registryUrl(root, 'dbdcx-extensions.parquet');
     return [
-        'SELECT name, channel, repository, version, "commit", title, description, versions_file, versions, published,',
-        '    logo_light_theme, logo_dark_theme',
+        'SELECT *',
         `FROM external(${sqlString(url.href)}, format => 'parquet')`,
         "ORDER BY name, CASE channel WHEN 'release' THEN 0 ELSE 1 END",
     ].join('\n');

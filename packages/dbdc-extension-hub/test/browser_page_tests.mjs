@@ -130,19 +130,28 @@ const TESTS = {
     },
 
     async 'shows the logos of the extensions for the color scheme'({ page, open }) {
-        // The logo of a card: the path of its image, whether it loaded, or the initial of a card without one
-        const logo = name => () => page.locator(`[data-extension="${name}"] [data-logo]`).evaluate(element =>
-            element.tagName === 'IMG'
-                ? [element.dataset.logo.split('/').pop(), element.complete && element.naturalWidth > 0]
-                : ['initial', element.textContent]);
+        // The logo of a card: the path of its image, whether it loaded, for a monochrome one also whether it is a mask
+        // in the color of the text, or the initial of a card without one
+        const logo = name => () => page.locator(`[data-extension="${name}"] [data-logo]`).evaluate(element => {
+            const loaded = image => image.complete && image.naturalWidth > 0;
+            const file = element.dataset.logo.split('/').pop();
+            if (element.tagName === 'IMG') return [file, loaded(element)];
+            if (file === '') return ['initial', element.textContent];
+            const style = getComputedStyle(element);
+            const text = getComputedStyle(element.parentElement).color;
+            return [file, loaded(element.querySelector('img')), style.maskImage.includes(file) && style.backgroundColor === text];
+        });
+        const color = () => page.locator('[data-extension="tpch"] [data-logo]').evaluate(element => getComputedStyle(element).backgroundColor);
         await open('/extensions');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
-        await expectEqual(logo('tpch'), ['logo-light-theme.svg', true], 'the logo of tpch');
+        await expectEqual(logo('tpch'), ['logo-monochrome.svg', true, true], 'the monochrome logo of tpch');
+        const light = await color();
         await expectEqual(logo('excel'), ['logo-light-theme.svg', true], 'the logo of excel');
         await expectEqual(logo('snowflake'), ['initial', 'S'], 'snowflake without a logo');
 
         await page.click('[data-testid="color-scheme-toggle"]');
-        await expectEqual(logo('tpch'), ['logo-dark-theme.svg', true], 'the logo of tpch in the dark');
+        await expectEqual(logo('tpch'), ['logo-monochrome.svg', true, true], 'the monochrome logo of tpch in the dark');
+        await expectEqual(async () => await color() !== light, true, 'the color of the logo follows the color scheme');
         await expectEqual(logo('excel'), ['logo-light-theme.svg', true], 'excel without one for the dark');
 
         // The page of an extension shows the logo of its build: the release has none, the build of main has one
@@ -189,14 +198,49 @@ const TESTS = {
         await expectEqual(location, ['/extensions', true, ''], 'the URL of an unknown path');
     },
 
-    async 'leads from the root to the list and keeps the search'({ page, open }) {
+    async 'counts the extensions on the landing page and links their blocks'({ page, open }) {
+        await open('/');
+        const blocks = () => page.locator('[data-cloud-extension]').evaluateAll(elements => elements.map(element => element.dataset.cloudExtension));
+        await page.waitForSelector('[data-cloud-extension]', { state: 'attached', timeout: TIMEOUT });
+        await expectEqual(await page.evaluate(() => globalThis.crossOriginIsolated), true, 'the isolation of the landing page');
+        await expectEqual(texts(page, '[data-testid="extension-count"]'), ['3 extensions available'], 'the number of extensions');
+        await expectEqual(blocks, ['excel', 'snowflake', 'tpch'], 'the blocks');
+        // The renderer shows the links once it places them
+        await page.waitForSelector('[data-cloud-extension="tpch"]', { timeout: TIMEOUT });
+        await page.locator('[data-cloud-extension="tpch"]').focus();
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
+        await expectEqual(texts(page, 'h1'), ['TPC-H'], 'the extension of the block');
+        await page.click('[data-testid="brand-home"]');
+        await page.waitForSelector('[data-page="landing"]');
+    },
+
+    async 'shows the finished cloud without motion'({ page, open }) {
+        await page.emulateMedia({ reducedMotion: 'reduce' });
+        await open('/');
+        await page.waitForSelector('[data-cloud-extension="tpch"]', { timeout: TIMEOUT });
+        const transform = () => page.locator('[data-cloud-extension="tpch"]').evaluate(element => element.style.transform);
+        const before = await transform();
+        await page.waitForTimeout(500);
+        await expectEqual(transform, before, 'the place of the block');
+        await page.click('[data-cloud-extension="tpch"]');
+        await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
+    },
+
+    async 'searches from the landing page'({ page, open }) {
         const location = () => page.evaluate(() => [window.location.pathname, new URLSearchParams(window.location.search).get('q'), new URLSearchParams(window.location.search).has('registry')]);
         await open('/');
-        await expectEqual(location, ['/extensions', null, true], 'the URL of the list');
-        await open('/?q=snow');
-        await expectEqual(location, ['/extensions', 'snow', true], 'the URL of an old link to a search');
+        await page.fill('[data-testid="landing-search"]', 'snow');
+        await page.press('[data-testid="landing-search"]', 'Enter');
+        await expectEqual(location, ['/extensions', 'snow', true], 'the URL of the search');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         await expectEqual(cards(page), ['snowflake'], 'the cards of the search');
+        await open('/');
+        await page.click('[data-testid="browse"]');
+        await expectEqual(location, ['/extensions', null, true], 'the URL of the list');
+        // The list was at / before
+        await open('/?q=snow');
+        await expectEqual(location, ['/extensions', 'snow', true], 'the URL of an old link to a search');
     },
 
     async 'says that an extension is unknown'({ page, open }) {

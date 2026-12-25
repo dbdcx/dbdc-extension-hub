@@ -29,7 +29,8 @@ Code copied from the website of Database.com
 --------------------------------------------
 
 The puffs of the cloud in packages/dbdc-extension-hub/src/landing/cloud_blocks.ts follow the outline of
-salesforce_cloud.svg of sidb-website, like its packages/website/src/components/cloud_mesh.ts at commit 91e986e.
+salesforce_cloud.svg of sidb-website, like its packages/website/src/components/cloud_mesh.ts at commit 91e986e. The
+search and the muted text of src/pages/landing_page.module.css take the colors of its dark theme.
 
 Fonts and icons
 ---------------
