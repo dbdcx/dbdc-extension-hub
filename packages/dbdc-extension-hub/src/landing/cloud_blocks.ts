@@ -2,6 +2,13 @@
 // ones that show an extension. block_cloud_renderer.ts draws them.
 
 export type Vector = readonly [x: number, y: number, z: number];
+export type Color = readonly [r: number, g: number, b: number];
+
+/// The colors of a block, away from the light and facing it
+export interface Palette {
+    shadow: Color;
+    light: Color;
+}
 
 /// The edge of a cell of the grid, in the units of the puffs
 export const BLOCK_SIZE = 0.19;
@@ -54,10 +61,25 @@ export interface Column {
     depth: number;
     /// How much its place on the surface faces the light, from 0 to 1
     light: number;
+    /// Without one the block has the colors of the cloud
+    palette?: Palette;
 }
 
+/// What the blocks build
+export interface BlockShape {
+    /// The size in the units of the puffs, with some room around it
+    width: number;
+    height: number;
+    columns: Column[];
+    /// The columns that show an extension, in the order in which the extensions take them
+    slots: Column[];
+}
+
+/// The distance of the front of a shape from its middle, 0 outside
+type Surface = (x: number, y: number) => number;
+
 /// The distance of the surface from the middle of the cloud, 0 outside. The puffs blend a little at their seams.
-function surface(x: number, y: number): number {
+function cloudSurface(x: number, y: number): number {
     let sum = 0;
     for (const { center, radius } of PUFFS) {
         const rest = 1 - ((x - center[0]) / radius[0]) ** 2 - ((y - center[1]) / radius[1]) ** 2;
@@ -66,14 +88,14 @@ function surface(x: number, y: number): number {
     return sum ** (1 / 5);
 }
 
-function lightAt(x: number, y: number): number {
+function lightAt(surface: Surface, x: number, y: number): number {
     const step = BLOCK_SIZE / 2;
     const dx = (surface(x - step, y) - surface(x + step, y)) / (2 * step);
     const dy = (surface(x, y - step) - surface(x, y + step)) / (2 * step);
     return Math.max(0, (dx * SUN[0] + dy * SUN[1] + SUN[2]) / Math.hypot(dx, dy, 1));
 }
 
-function createColumn(cellX: number, cellY: number): Column | null {
+function createColumn(surface: Surface, cellX: number, cellY: number): Column | null {
     const covered: Vector[] = [];
     for (let i = 0; i < SAMPLES; i++) {
         for (let j = 0; j < SAMPLES; j++) {
@@ -95,31 +117,47 @@ function createColumn(cellX: number, cellY: number): Column | null {
     };
     const [x, width] = span(0, cellX);
     const [y, height] = span(1, cellY);
-    return { cell: [cellX, cellY], x, y, width, height, depth: mean(2), light: lightAt(x, y) };
+    return { cell: [cellX, cellY], x, y, width, height, depth: mean(2), light: lightAt(surface, x, y) };
 }
 
-/// The blocks of the cloud
-export function cloudColumns(): Column[] {
+/// The blocks of a shape in the cells of the grid up to `extent` to each side
+export function createColumns(surface: Surface, extent: readonly [x: number, y: number]): Column[] {
     const columns: Column[] = [];
-    for (let x = -EXTENT[0]; x <= EXTENT[0]; x++) {
-        for (let y = -EXTENT[1]; y <= EXTENT[1]; y++) {
-            const column = createColumn(x, y);
+    for (let x = -extent[0]; x <= extent[0]; x++) {
+        for (let y = -extent[1]; y <= extent[1]; y++) {
+            const column = createColumn(surface, x, y);
             if (column != null) columns.push(column);
         }
     }
     return columns;
 }
 
-/// The blocks that show an extension, in the order in which the extensions take them. They are not at the outline or at a
-/// steep place, where a block next to them covers their front. Each one is as far as possible from the ones before it, so
+/// The blocks of the cloud
+export function cloudColumns(): Column[] {
+    return createColumns(cloudSurface, EXTENT);
+}
+
+export function cloudShape(): BlockShape {
+    const columns = cloudColumns();
+    return { width: 5.6, height: 4.1, columns, slots: extensionColumns(columns) };
+}
+
+/// The distance of two blocks in cells
+function distance(a: Column, b: Column): number {
+    return Math.hypot(a.cell[0] - b.cell[0], a.cell[1] - b.cell[1]);
+}
+
+/// Is a block away from the outline and from a steep place, where a block next to it covers its front?
+function isCalm(column: Column, columns: Column[]): boolean {
+    const around = columns.filter(other => distance(column, other) < 1.5);
+    return around.length === 9 && around.every(other =>
+        Math.min(other.width, other.height) > BLOCK_SIZE * 0.99 && Math.abs(other.depth - column.depth) < BLOCK_SIZE);
+}
+
+/// The blocks that show an extension, in the order in which the extensions take them, of the ones that `fits` allows. Each one is as far as possible from the ones before it, so
 /// that a few extensions spread over the cloud.
-export function extensionColumns(columns: Column[]): Column[] {
-    const distance = (a: Column, b: Column) => Math.hypot(a.cell[0] - b.cell[0], a.cell[1] - b.cell[1]);
-    let free = columns.filter(column => {
-        const around = columns.filter(other => distance(column, other) < 1.5);
-        return around.length === 9 && around.every(other =>
-            Math.min(other.width, other.height) > BLOCK_SIZE * 0.99 && Math.abs(other.depth - column.depth) < BLOCK_SIZE);
-    });
+export function extensionColumns(columns: Column[], fits = isCalm): Column[] {
+    let free = columns.filter(column => fits(column, columns));
     const chosen: Column[] = [];
     while (free.length > 0) {
         // The first one is on the puff at the upper left

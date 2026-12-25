@@ -2,14 +2,10 @@
 // Some of its blocks carry the logo of an extension, and into others a box flies from a side or from above.
 // The projection is orthographic, so the front of a block is an affine image of a square: a link of the page lies on it
 // with a CSS matrix.
-import { BLOCK_SIZE, cloudColumns, extensionColumns, type Column, type Vector } from './cloud_blocks.js';
+import { BLOCK_SIZE, type BlockShape, type Color, type Column, type Palette, type Vector } from './cloud_blocks.js';
 
 /// The edge of the element that lies on the front of the block of an extension, in CSS pixels
 export const FACE_SIZE = 64;
-
-/// The size of the cloud in the units of the puffs, with some room around it
-const CLOUD_WIDTH = 5.6;
-const CLOUD_HEIGHT = 4.1;
 
 /// The view, from the front and a little from above, in radians. The cloud sways around it.
 const YAW = 0;
@@ -37,10 +33,8 @@ const BACK = 0.1;
 const FILL = 0.95;
 const CORNER = 0.05;
 
-type Color = readonly [r: number, g: number, b: number];
 /// Close to the background of the page (#0a1f24), the edges keep the outline visible
-const SHADOW: Color = [13, 42, 48];
-const LIGHT: Color = [30, 92, 92];
+const CLOUD_PALETTE: Palette = { shadow: [13, 42, 48], light: [30, 92, 92] };
 const EDGE = 'rgba(63, 214, 192, 0.16)';
 /// A box in front of the cloud, so that it stands out from the blocks behind it
 const BOX: Color = [56, 190, 171];
@@ -124,17 +118,19 @@ export class BlockCloudRenderer {
     private scale = 1;
     private ratio = 1;
 
-    /// `canvas` covers the page, the cloud is in the middle of `stage`. `face` returns the element on the front of the
-    /// block of an extension. `still` shows the cloud without any motion.
+    /// `shape` is the cloud or what replaces it. `canvas` covers the page, the cloud is in the middle of `stage`. `face`
+    /// returns the element on the front of the block of an extension. `still` shows the cloud without any motion.
     constructor(
+        private readonly shape: BlockShape,
         private readonly canvas: HTMLCanvasElement,
         private readonly stage: HTMLElement,
         private readonly face: (extension: string) => HTMLElement | null,
         private readonly still: boolean,
     ) {
         this.context = canvas.getContext('2d');
-        this.blocks = cloudColumns().map(column => ({ ...column, lift: 0 }));
-        this.slots = extensionColumns(this.blocks) as Block[];
+        const blocks = new Map(shape.columns.map(column => [column, { ...column, lift: 0 }]));
+        this.blocks = [...blocks.values()];
+        this.slots = shape.slots.map(slot => blocks.get(slot)!);
         const middle = (values: number[]) => (Math.min(...values) + Math.max(...values)) / 2;
         this.middle = [middle(this.blocks.map(block => block.x)), middle(this.blocks.map(block => block.y)), middle(this.blocks.map(block => block.depth))];
         this.observer = new ResizeObserver(() => this.resize());
@@ -180,7 +176,7 @@ export class BlockCloudRenderer {
         this.canvas.width = Math.round(canvas.width * this.ratio);
         this.canvas.height = Math.round(canvas.height * this.ratio);
         this.center = { x: stage.left - canvas.left + stage.width / 2, y: stage.top - canvas.top + stage.height / 2 };
-        this.scale = Math.min(stage.width / CLOUD_WIDTH, stage.height / CLOUD_HEIGHT);
+        this.scale = Math.min(stage.width / this.shape.width, stage.height / this.shape.height);
         // Setting the size cleared the canvas
         this.draw();
     }
@@ -290,9 +286,10 @@ export class BlockCloudRenderer {
     private drawBox(context: CanvasRenderingContext2D, front: Vector, axes: Axes, [width, height, length]: Vector, block: Block, tint: { color: Color; part: number }): void {
         const { ratio, scale } = this;
         const light = 0.1 + block.light * 0.7;
+        const palette = block.palette ?? CLOUD_PALETTE;
         const shade = (factor: number, offset = 0) => {
-            const cloud = mix(SHADOW, LIGHT, light * factor + offset);
-            const color = mix(cloud, mix([0, 0, 0], tint.color, factor * 0.84), tint.part);
+            const own = mix(palette.shadow, palette.light, light * factor + offset);
+            const color = mix(own, mix([0, 0, 0], tint.color, factor * 0.84), tint.part);
             return `rgb(${color.map(Math.round).join(', ')})`;
         };
         const screen = (x: number, y: number, z: number): [x: number, y: number] => {

@@ -227,6 +227,18 @@ const TESTS = {
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
     },
 
+    async 'shows a Christmas tree for hohoho'({ page, open }) {
+        const shape = () => page.locator('[data-testid="block-cloud"]').getAttribute('data-shape');
+        await open('/');
+        await expectEqual(shape, 'cloud', 'the shape without the parameter');
+        await open('/?hohoho=1');
+        await expectEqual(shape, 'tree', 'the shape with the parameter');
+        await page.waitForSelector('[data-cloud-extension="tpch"]', { timeout: TIMEOUT });
+        await page.locator('[data-cloud-extension="tpch"]').focus();
+        await page.keyboard.press('Enter');
+        await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
+    },
+
     async 'searches from the landing page'({ page, open }) {
         const location = () => page.evaluate(() => [window.location.pathname, new URLSearchParams(window.location.search).get('q'), new URLSearchParams(window.location.search).has('registry')]);
         await open('/');

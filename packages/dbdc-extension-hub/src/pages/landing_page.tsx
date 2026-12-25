@@ -10,6 +10,9 @@ import { useExtensions, useRegistrySetup } from '../registry/registry_provider.j
 import { matchesSearch, type Extension } from '../registry/registry_rows.js';
 import * as styles from './landing_page.module.css';
 
+/// The easter egg: /?hohoho=1 shows a Christmas tree in place of the cloud
+const CHRISTMAS_PARAMETER = 'hohoho';
+
 const NO_EXTENSIONS: Extension[] = [];
 
 export function LandingPage(): React.ReactElement {
@@ -42,7 +45,7 @@ export function LandingPage(): React.ReactElement {
     return (
         <main className={styles.page} data-page="landing">
             <div className={styles.banner}>
-                <BlockCloud stage={stage} extensions={extensions ?? NO_EXTENSIONS} matches={matches} />
+                <BlockCloud stage={stage} extensions={extensions ?? NO_EXTENSIONS} matches={matches} christmas={params.get(CHRISTMAS_PARAMETER) === '1'} />
                 <div ref={stage} className={styles.stage} />
                 <div className={styles.content}>
                     <h1 className={styles.title} data-testid="extension-count" aria-live="polite">

@@ -6,6 +6,8 @@ import { extensionPath, usePageLocation } from '../app/routes.js';
 import { ExtensionLogo } from '../pages/extension_logo.js';
 import type { Extension } from '../registry/registry_rows.js';
 import { BlockCloudRenderer, FACE_SIZE } from './block_cloud_renderer.js';
+import { cloudShape } from './cloud_blocks.js';
+import { treeShape } from './tree_blocks.js';
 import * as styles from './block_cloud.module.css';
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
@@ -21,13 +23,14 @@ function useReducedMotion(): boolean {
 }
 
 /// Covers its container, the cloud is in the middle of `stage`. `matches` are the names that a search finds, null
-/// without a search.
+/// without a search. `christmas` puts a tree in the place of the cloud.
 export function BlockCloud(props: {
     stage: React.RefObject<HTMLElement | null>;
     extensions: Extension[];
     matches: ReadonlySet<string> | null;
+    christmas?: boolean;
 }): React.ReactElement {
-    const { stage, extensions, matches } = props;
+    const { stage, extensions, matches, christmas = false } = props;
     const pageLocation = usePageLocation();
     const still = useReducedMotion();
     const canvas = React.useRef<HTMLCanvasElement>(null);
@@ -35,15 +38,15 @@ export function BlockCloud(props: {
     const [renderer, setRenderer] = React.useState<BlockCloudRenderer | null>(null);
 
     React.useEffect(() => {
-        const created = new BlockCloudRenderer(canvas.current!, stage.current!, name => faces.current.get(name) ?? null, still);
+        const created = new BlockCloudRenderer(christmas ? treeShape() : cloudShape(), canvas.current!, stage.current!, name => faces.current.get(name) ?? null, still);
         setRenderer(created);
         return () => created.dispose();
-    }, [stage, still]);
+    }, [christmas, stage, still]);
     React.useEffect(() => renderer?.setExtensions(extensions.map(extension => extension.name)), [renderer, extensions]);
     React.useEffect(() => renderer?.setMatches(matches), [renderer, matches]);
 
     return (
-        <div className={styles.cloud} data-testid="block-cloud">
+        <div className={styles.cloud} data-testid="block-cloud" data-shape={christmas ? 'tree' : 'cloud'}>
             <canvas ref={canvas} className={styles.canvas} aria-hidden="true" />
             {extensions.map(({ name, title, logo }) => (
                 <Link

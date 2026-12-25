@@ -24,6 +24,7 @@ The landing page at `/` shows a cloud of blocks (`src/landing`): puffs with the 
 on a 2D canvas as columns whose fronts follow its round surface. Now and then a box flies into it.
 Some of the blocks carry an extension: once the registry is read, a link with the logo lies on the front of each. The
 search leads to the list at `/extensions`. Nothing moves if the system asks for reduced motion.
+`/?hohoho=1` shows a Christmas tree of blocks in place of the cloud (`src/landing/tree_blocks.ts`).
 
 ## Layout
 
