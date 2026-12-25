@@ -21,7 +21,7 @@ async function serve(input, init) {
 }
 
 test('passes a request on to the registry, with its path, query and headers', async () => {
-    const { response, requests } = await serve('https://extensions.dbdc.studio/extensions/tpch/x.parquet?v=1', {
+    const { response, requests } = await serve('https://registry-proxy.example/extensions/tpch/x.parquet?v=1', {
         headers: { Origin: 'https://hub.pages.dev', Range: 'bytes=0-3' },
     });
     assert.equal(requests.length, 1);
@@ -48,7 +48,7 @@ test('passes on HEAD and the preflight of CORS', async () => {
 
 test('refuses to write', async () => {
     for (const method of ['PUT', 'POST', 'DELETE']) {
-        const { response, requests } = await serve('https://extensions.dbdc.studio/x', { method, body: 'x' });
+        const { response, requests } = await serve('https://registry-proxy.example/x', { method, body: 'x' });
         assert.equal(response.status, 405);
         assert.equal(requests.length, 0);
     }
