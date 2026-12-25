@@ -1,4 +1,4 @@
-# The Worker of extensions.dbdc.studio, which serves the registry of extensions.dbdcx.dev (worker.mjs). Deploy it into
+# The Worker of extensions.dbdc.studio, which serves the registry of get.dbdcx.dev (worker.mjs). Deploy it into
 # the Cloudflare account of the zone dbdc.studio, see docs/deployment.md.
 name = "dbdc-extension-registry-proxy"
 main = "worker.mjs"

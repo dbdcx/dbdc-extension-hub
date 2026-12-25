@@ -16,7 +16,7 @@ sets the two headers that HyperDB needs:
 The dev server and the browser test send the same headers. The fingerprinted files under `static/` are cached for a
 year, `index.html` and `static/config.json` are revalidated.
 
-`static/config.json` names the registry, `https://extensions.dbdcx.dev/`, where `dbdcx-extensions.parquet` is. The
+`static/config.json` names the registry, `https://get.dbdcx.dev/`, where `dbdcx-extensions.parquet` is. The
 registry is another origin: it answers with CORS headers, which COEP accepts. The hub uses this URL for downloads
 and URL-based install commands.
 
@@ -49,7 +49,7 @@ https://<hub>/?registry=http://localhost:8080/#/
 ## Registry compatibility proxy
 
 The Worker in `packages/dbdc-extension-registry-proxy` keeps existing Studio registry URLs working and provides an
-alternate hostname for networks that block `dbdcx.dev`. It forwards requests to `extensions.dbdcx.dev`. An R2 bucket
+alternate hostname for networks that block `dbdcx.dev`. It forwards requests to `get.dbdcx.dev`. An R2 bucket
 takes custom domains only of its own Cloudflare account, and `dbdc.studio` is in another one.
 
 - **Requests.** `GET`, `HEAD` and `OPTIONS` go on unchanged but for the host, so ranges and the caching headers of R2
@@ -66,5 +66,5 @@ takes custom domains only of its own Cloudflare account, and `dbdc.studio` is in
   ```
 
 - **Checking.** `curl -sS -D - -o /dev/null -H 'Origin: https://dbdc-extension-hub.pages.dev' -H 'Range: bytes=0-3'
-  https://extensions.dbdcx.dev/dbdcx-extensions.parquet` answers `206` with `Access-Control-Allow-Origin`. Repeat
+  https://get.dbdcx.dev/dbdcx-extensions.parquet` answers `206` with `Access-Control-Allow-Origin`. Repeat
   against the hostname in the Worker's `wrangler.toml` to check the proxy.
