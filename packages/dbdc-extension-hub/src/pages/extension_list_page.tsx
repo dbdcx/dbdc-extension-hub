@@ -1,5 +1,6 @@
 // The extensions of the registry: dbdcx-extensions.parquet as cards, with a search
 import * as React from 'react';
+import { useColorScheme } from '@akohn/dashql-react/theme/color_scheme';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button, ButtonSize } from '@akohn/dashql-react/components/button';
 import { Placeholder } from './placeholder.js';
@@ -18,13 +19,15 @@ import * as styles from './extension_list_page.module.css';
 
 /// An extension as a card, a link to its page
 function ExtensionCard(props: { extension: Extension }): React.ReactElement {
+    // The logo has its colors on the light cards, and the one of the text on the dark ones
+    const scheme = useColorScheme();
     const { extension } = props;
     const pageLocation = usePageLocation();
     const published = Math.max(...extension.channels.map(channel => channel.published.getTime()));
     return (
         <Link to={pageLocation(extensionPath(extension.name))} className={styles.card} data-extension={extension.name}
             title={`Last published ${formatAgo(new Date(published))}, on ${formatDate(new Date(published))}`}>
-            <ExtensionLogo logo={extension.logo} title={extension.title} size={24} monochrome />
+            <ExtensionLogo logo={extension.logo} title={extension.title} size={24} monochrome={scheme === 'dark'} />
             <h2 className={styles.card_title}>{extension.title}</h2>
             <span className={styles.card_name}>{extension.name}</span>
         </Link>

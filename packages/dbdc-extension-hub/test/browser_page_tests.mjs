@@ -141,17 +141,14 @@ const TESTS = {
             const text = getComputedStyle(element.parentElement).color;
             return [file, loaded(element.querySelector('img')), style.maskImage.includes(file) && style.backgroundColor === text];
         });
-        const color = () => page.locator('[data-extension="tpch"] [data-logo]').evaluate(element => getComputedStyle(element).backgroundColor);
         await open('/extensions');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
-        await expectEqual(logo('tpch'), ['logo-monochrome.svg', true, true], 'the monochrome logo of tpch');
-        const light = await color();
+        await expectEqual(logo('tpch'), ['logo-light-theme.svg', true], 'the colored logo of tpch');
         await expectEqual(logo('excel'), ['logo-light-theme.svg', true], 'the logo of excel');
         await expectEqual(logo('snowflake'), ['initial', 'S'], 'snowflake without a logo');
 
         await page.click('[data-testid="color-scheme-toggle"]');
         await expectEqual(logo('tpch'), ['logo-monochrome.svg', true, true], 'the monochrome logo of tpch in the dark');
-        await expectEqual(async () => await color() !== light, true, 'the color of the logo follows the color scheme');
         await expectEqual(logo('excel'), ['logo-light-theme.svg', true], 'excel without one for the dark');
 
         // The page of an extension shows the logo of its build: the release has none, the build of main has one

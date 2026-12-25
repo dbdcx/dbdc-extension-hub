@@ -15,10 +15,11 @@ The schemas are those of `registry.py` of the registry (its `docs/registry.md`).
 opens the SQL that it ran.
 
 An extension shows its logo left of its title: the image of its build for the color scheme of the page, which the
-registry publishes next to the files, or the initial of its title without one. The list and the landing page draw the
-monochrome image instead, if the logo has one, as a CSS mask over the color of the text. The images come from the registry, so
-the Content-Security-Policy of `entrypoints/index.html` allows images of any `http:` and `https:` origin, like the
-Parquet files, and they load in CORS mode, which the cross-origin isolation of the page needs.
+registry publishes next to the files, or the initial of its title without one. The landing page and the
+list in the dark draw the monochrome image instead, if the logo has one, as a CSS mask over the color of the text. The
+images come from the registry, so the Content-Security-Policy of `entrypoints/index.html` allows images of any `http:`
+and `https:` origin, like the Parquet files, and they load in CORS mode, which the cross-origin isolation of the page
+needs.
 
 The landing page at `/` shows a cloud of blocks (`src/landing`): puffs with the outline of the logo of Salesforce, drawn
 on a 2D canvas as columns whose fronts follow its round surface. Now and then a box flies into it.
