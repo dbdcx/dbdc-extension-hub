@@ -25,6 +25,12 @@ packages/dashql-app/test/static_server.mjs.
 
 The copied code stays under the Mozilla Public License 2.0.
 
+Code copied from the website of Database.com
+--------------------------------------------
+
+The puffs of the cloud in packages/dbdc-extension-hub/src/landing/cloud_blocks.ts follow the outline of
+salesforce_cloud.svg of sidb-website, like its packages/website/src/components/cloud_mesh.ts at commit 91e986e.
+
 Fonts and icons
 ---------------
 
