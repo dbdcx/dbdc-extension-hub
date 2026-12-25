@@ -38,8 +38,8 @@
     display: flex;
     align-items: center;
     gap: 16px;
-    /* The actions end closer to the window, like the buttons of the bar above */
-    padding: 8px 12px 8px 20px;
+    /* The actions have the same distance to the top and to the right */
+    padding: 8px 8px 8px 20px;
     border-bottom: 1px solid var(--color_border);
     background: var(--color_bg_pane);
 }
@@ -151,7 +151,7 @@
         grid-auto-flow: row dense;
         align-items: center;
         gap: 0 8px;
-        padding: 8px 12px;
+        padding: 8px 8px 8px 12px;
     }
     .header:has(.tabs) {
         padding-bottom: 0;
