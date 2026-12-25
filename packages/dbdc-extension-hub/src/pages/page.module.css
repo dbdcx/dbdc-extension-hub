@@ -17,6 +17,8 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden;
+    /* Round below the bar like the pages of DashQL, the body meets the window on the other sides */
+    border-radius: var(--border_radius) var(--border_radius) 0 0;
     /* One background behind the header and the sections, the dark page shows the gradient of the chrome through it */
     background: var(--page_background);
 }
@@ -26,16 +28,18 @@
     position: absolute;
     inset: 0;
     z-index: 30;
-    /* The line below the bar, the body meets the window on the other sides */
+    /* The line below the bar, it follows the round corners */
     border-top: 1px solid var(--color_border);
+    border-radius: inherit;
     pointer-events: none;
 }
 
 .header {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     gap: 16px;
-    padding: 14px 20px 12px;
+    /* The actions end closer to the window, like the buttons of the bar above */
+    padding: 8px 12px 8px 20px;
     border-bottom: 1px solid var(--color_border);
     background: var(--color_bg_pane);
 }
@@ -99,7 +103,7 @@
 
 .title {
     margin: 0;
-    font-size: 1.25rem;
+    font-size: var(--font_size_title);
     font-weight: 600;
     letter-spacing: -0.01em;
     white-space: nowrap;
@@ -147,7 +151,7 @@
         grid-auto-flow: row dense;
         align-items: center;
         gap: 0 8px;
-        padding: 10px 12px;
+        padding: 8px 12px;
     }
     .header:has(.tabs) {
         padding-bottom: 0;
@@ -161,9 +165,6 @@
     .title_row {
         grid-column: 1;
         gap: 8px;
-    }
-    .title {
-        font-size: 1.1rem;
     }
     .header_actions {
         grid-column: 2;
