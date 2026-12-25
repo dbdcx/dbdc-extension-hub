@@ -23,6 +23,16 @@ describe('extensionColumns', () => {
         }
     });
 
+    it('reaches the sides, the top and the bottom of the cloud with the first extensions', () => {
+        const range = (columns: typeof slots, axis: 0 | 1) => {
+            const cells = columns.map(({ cell }) => cell[axis]);
+            return Math.max(...cells) - Math.min(...cells);
+        };
+        const first = slots.slice(0, 6);
+        expect(range(first, 0)).toBeGreaterThan(range(cloudColumns(), 0) * 0.75);
+        expect(range(first, 1)).toBeGreaterThan(range(cloudColumns(), 1) * 0.6);
+    });
+
     it('spreads the first extensions', () => {
         const first = slots.slice(0, 6);
         for (const [i, a] of first.entries()) {

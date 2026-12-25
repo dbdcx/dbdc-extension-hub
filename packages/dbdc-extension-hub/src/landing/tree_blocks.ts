@@ -43,21 +43,10 @@ function palette(column: Column, slots: ReadonlySet<Column>): Palette | undefine
     return (x * 5 + y * 3) % ORNAMENT_CYCLE === 0 ? ORNAMENT : undefined;
 }
 
-/// Is the front of a block whole and visible? The view is from above, so a block above it must not be further out.
-function isVisible(column: Column, columns: Column[]): boolean {
-    const { cell: [x, y], depth } = column;
-    const beside = (dx: number, dy: number) => columns.find(({ cell }) => cell[0] === x + dx && cell[1] === y + dy);
-    const [left, right, above] = [beside(-1, 0), beside(1, 0), beside(0, 1)];
-    return Math.min(column.width, column.height) > BLOCK_SIZE * 0.99
-        && left != null && right != null && above != null
-        && Math.max(left.depth, right.depth) - depth < BLOCK_SIZE
-        && above.depth <= depth;
-}
-
 export function treeShape(): BlockShape {
     const columns = createColumns(surface, [10, 12]);
     const needles = columns.filter(({ y }) => y < TIERS[0].top && y > TIERS[TIERS.length - 1].bottom);
-    const slots = extensionColumns(needles, isVisible);
+    const slots = extensionColumns(needles);
     const taken = new Set(slots);
     for (const column of columns) column.palette = palette(column, taken);
     return { width: 4, height: 4.7, columns, slots };

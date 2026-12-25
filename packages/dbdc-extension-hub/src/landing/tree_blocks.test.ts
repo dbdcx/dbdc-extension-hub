@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { BLOCK_SIZE } from './cloud_blocks.js';
 import { treeShape } from './tree_blocks.js';
 
 describe('treeShape', () => {
@@ -18,7 +19,7 @@ describe('treeShape', () => {
         for (const slot of slots) {
             expect(columns).toContain(slot);
             const above = columns.find(({ cell }) => cell[0] === slot.cell[0] && cell[1] === slot.cell[1] + 1);
-            expect(above!.depth).toBeLessThanOrEqual(slot.depth);
+            expect(above!.depth - slot.depth).toBeLessThan(BLOCK_SIZE / 2);
         }
     });
 });

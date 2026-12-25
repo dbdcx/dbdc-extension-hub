@@ -147,22 +147,27 @@ function distance(a: Column, b: Column): number {
     return Math.hypot(a.cell[0] - b.cell[0], a.cell[1] - b.cell[1]);
 }
 
-/// Is a block away from the outline and from a steep place, where a block next to it covers its front?
-function isCalm(column: Column, columns: Column[]): boolean {
-    const around = columns.filter(other => distance(column, other) < 1.5);
-    return around.length === 9 && around.every(other =>
-        Math.min(other.width, other.height) > BLOCK_SIZE * 0.99 && Math.abs(other.depth - column.depth) < BLOCK_SIZE);
+/// Is the front of a block whole and visible? The blocks next to it must not cover it: the view is from above, so the one
+/// above it must not be much further out. A block next to the outline fits, so that the extensions reach all of a shape.
+function isVisible(column: Column, columns: Column[]): boolean {
+    const { cell: [x, y], width, height, depth } = column;
+    const beside = (dx: number, dy: number) => columns.find(({ cell }) => cell[0] === x + dx && cell[1] === y + dy);
+    const [left, right, above] = [beside(-1, 0), beside(1, 0), beside(0, 1)];
+    return Math.min(width, height) > BLOCK_SIZE * 0.99
+        && left != null && right != null && above != null
+        && Math.max(left.depth, right.depth) - depth < BLOCK_SIZE
+        && above.depth - depth < BLOCK_SIZE / 2;
 }
 
-/// The blocks that show an extension, in the order in which the extensions take them, of the ones that `fits` allows. Each one is as far as possible from the ones before it, so
+/// The blocks that show an extension, in the order in which the extensions take them. Each one is as far as possible from the ones before it, so
 /// that a few extensions spread over the cloud.
-export function extensionColumns(columns: Column[], fits = isCalm): Column[] {
-    let free = columns.filter(column => fits(column, columns));
+export function extensionColumns(columns: Column[]): Column[] {
+    let free = columns.filter(column => isVisible(column, columns));
     const chosen: Column[] = [];
     while (free.length > 0) {
-        // The first one is on the puff at the upper left
+        // The first one is at the outline at the upper left
         const score = (column: Column) => chosen.length === 0
-            ? -Math.hypot(column.cell[0] + 6, column.cell[1] - 4)
+            ? -Math.hypot(column.cell[0] + 9, column.cell[1] - 7)
             : Math.min(...chosen.map(other => distance(column, other)));
         const best = free.reduce((a, b) => (score(b) > score(a) ? b : a));
         chosen.push(best);
