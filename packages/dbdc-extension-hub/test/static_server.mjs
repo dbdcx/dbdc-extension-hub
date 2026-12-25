@@ -37,6 +37,11 @@ function fileOf(root, pathname) {
     return file === root || file.startsWith(`${root}${sep}`) ? file : null;
 }
 
+/// The regular expression of a URL pattern where `*` matches any characters
+function urlPattern(pattern) {
+    return new RegExp(`^${pattern.split('*').map(part => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*')}$`);
+}
+
 // The rules of the _headers file of the bundle, adapted from test/static_server.mjs of DashQL. A line without
 // indentation is a URL pattern where `*` matches any characters, the indented `Name: value` lines below it are its
 // headers. The headers of every matching rule apply, a header of several rules joins their values with a comma, as on
@@ -46,8 +51,7 @@ function readHeaderRules(file) {
     for (const line of readFileSync(file, 'utf8').split('\n')) {
         if (line.trim() === '' || line.trimStart().startsWith('#')) continue;
         if (!/^\s/.test(line)) {
-            const pattern = line.trim().split('*').map(part => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*');
-            rules.push({ pattern: new RegExp(`^${pattern}$`), headers: [] });
+            rules.push({ pattern: urlPattern(line.trim()), headers: [] });
             continue;
         }
         const separator = line.indexOf(':');
@@ -57,15 +61,27 @@ function readHeaderRules(file) {
     return rules;
 }
 
-/// Serve a bundle like Cloudflare Pages: the headers of its _headers file, and index.html for a path without an
-/// extension, since the bundle has no 404.html. `responses` collects the path and the headers of every response.
+// The rewrites of the _redirects file of the bundle, lines of `<pattern> <path> 200` with at most one `*`
+function readRewrites(file) {
+    return readFileSync(file, 'utf8').split('\n').map(line => line.trim()).filter(line => line !== '' && !line.startsWith('#')).map(line => {
+        const [source, target, status] = line.split(/\s+/);
+        if (status !== '200' || target.includes(':')) throw new Error(`_redirects: cannot read the line "${line}"`);
+        return { pattern: urlPattern(source), target };
+    });
+}
+
+/// Serve a bundle like Cloudflare Pages: the rewrites of its _redirects file, which come before the files, the headers
+/// of its _headers file for the path of the request, and index.html for any other path without an extension, since the
+/// bundle has no 404.html. `responses` collects the path and the headers of every response.
 export async function serveLikeCloudflarePages(bundle) {
     const root = resolve(bundle);
     const headerRules = readHeaderRules(join(root, '_headers'));
+    const rewrites = readRewrites(join(root, '_redirects'));
     const responses = [];
     const server = createServer((request, response) => {
         const pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
-        const file = fileOf(root, pathname === '/' || extname(pathname) === '' ? 'index.html' : pathname);
+        const path = rewrites.find(({ pattern }) => pattern.test(pathname))?.target ?? pathname;
+        const file = fileOf(root, path === '/' || extname(path) === '' ? 'index.html' : path);
         let size;
         try {
             if (file == null || !statSync(file).isFile()) throw new Error('Not a file');

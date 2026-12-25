@@ -11,7 +11,7 @@ takes the components, tokens and fonts of `@akohn/dashql-react` from npm.
 
 - Every build, test and lint is a Bazel target, see `README.md`. Don't call pnpm, tsc, vite or vitest directly, except
   `pnpm install` to update `pnpm-lock.yaml`.
-- `bazel test //...` passes before a change is done. A change of a page or of `_headers` runs
+- `bazel test //...` passes before a change is done. A change of a page, of `_headers` or of `_redirects` runs
   `//packages/dbdc-extension-hub:test_chromium`, which serves the site like Cloudflare Pages and the registry like
   R2.
 - The schemas of the Parquet files are those of `registry.py` of the registry. `tools/registry_fixture/generate.py`

@@ -25,7 +25,7 @@ Parquet files, and they load in CORS mode, which the cross-origin isolation of t
 
 | Path | |
 | --- | --- |
-| `packages/dbdc-extension-hub` | The app: `src/registry` (HyperDB and the queries), `src/pages` (the list and the page of an extension), `src/app` (the chrome, the isolation of the page), `_headers` (the headers of Cloudflare Pages), `static/config.json` (the URL of the registry) |
+| `packages/dbdc-extension-hub` | The app: `src/registry` (HyperDB and the queries), `src/pages` (the list and the page of an extension), `src/app` (the chrome, the routes, the isolation of the page), `_headers` (the headers of Cloudflare Pages), `_redirects` (its rewrites of the routes), `static/config.json` (the URL of the registry) |
 | `packages/dbdc-extension-hub/test` | The browser test, and `registry/`, a fixture of the registry for it and for the dev server |
 | `packages/dbdc-extension-registry-proxy` | The Worker of `extensions.dbdc.studio`, which serves the registry of `get.dbdcx.dev` (see `deployment.md`) |
 | `tools/registry_fixture` | Writes the fixture with the schemas of `registry.py`: `uv run tools/registry_fixture/generate.py` |
@@ -36,4 +36,4 @@ Parquet files, and they load in CORS mode, which the cross-origin isolation of t
 
 `pnpm dev` runs the dev server under `ibazel` in an output base of its own; `bazel run
 //packages/dbdc-extension-hub:dev` runs it once. It reads the registry of `static/config.json`, like the site.
-`http://localhost:9203/?registry=/registry/#/` reads the fixture instead, without the network.
+`http://localhost:9203/?registry=/registry/` reads the fixture instead, without the network.

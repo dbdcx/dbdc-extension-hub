@@ -31,3 +31,7 @@
 
 /index.html
   Cache-Control: public, max-age=0, must-revalidate
+
+# The routes that _redirects rewrites to the entrypoint
+/extensions/*
+  Cache-Control: public, max-age=0, must-revalidate

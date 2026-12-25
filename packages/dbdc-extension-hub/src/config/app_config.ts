@@ -1,4 +1,4 @@
-// The config of the deployment, static/config.json next to the page, with the URL of the registry. The dev server
+// The config of the deployment, /static/config.json, with the URL of the registry. The dev server
 // serves the same file.
 
 export interface AppConfig {
@@ -15,7 +15,7 @@ export interface AppConfig {
 export const REGISTRY_PARAMETER = 'registry';
 
 export async function loadAppConfig(): Promise<AppConfig> {
-    const response = await fetch(new URL('static/config.json', document.baseURI), { cache: 'no-cache' });
+    const response = await fetch('/static/config.json', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`static/config.json: ${response.status} ${response.statusText}`);
     const json = (await response.json()) as Partial<AppConfig>;
     return {
@@ -31,6 +31,6 @@ export function registryRoot(config: AppConfig, location: Location = window.loca
     const override = new URLSearchParams(location.search).get(REGISTRY_PARAMETER);
     const url = override ?? config.registry.url;
     if (url.trim() === '') return null;
-    const root = new URL(url, document.baseURI);
+    const root = new URL(url, location.origin);
     return root.href.endsWith('/') ? root : new URL(`${root.href}/`);
 }

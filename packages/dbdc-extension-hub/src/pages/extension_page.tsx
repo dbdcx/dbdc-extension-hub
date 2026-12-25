@@ -9,6 +9,7 @@ import { SyncIcon } from '@akohn/dashql-react/components/symbol_icon';
 import { Tag, TagVariant } from '@akohn/dashql-react/components/tag';
 import { classNames } from '@akohn/dashql-react/dom/classnames';
 
+import { EXTENSIONS_PATH, usePageLocation } from '../app/routes.js';
 import { useExtensionBuilds, useExtensions, useRegistryClient, useRegistrySetup } from '../registry/registry_provider.js';
 import type { RegistryClient } from '../registry/registry_client.js';
 import {
@@ -275,6 +276,7 @@ function usePageParams() {
 export function ExtensionPage(): React.ReactElement {
     const { name } = useParams();
     const navigate = useNavigate();
+    const pageLocation = usePageLocation();
     const setup = useRegistrySetup();
     const client = useRegistryClient();
     const [extensions] = useExtensions();
@@ -361,7 +363,7 @@ export function ExtensionPage(): React.ReactElement {
     return (
         <Page
             id="extension"
-            back={{ label: 'the extensions', onClick: () => navigate('/') }}
+            back={{ label: 'the extensions', onClick: () => navigate(pageLocation(EXTENSIONS_PATH)) }}
             title={build?.title ?? extension?.title ?? name}
             icon={extension != null && <ExtensionLogo logo={build != null ? build.logo : extension.logo} title={build?.title ?? extension.title} size={22} />}
             badges={(

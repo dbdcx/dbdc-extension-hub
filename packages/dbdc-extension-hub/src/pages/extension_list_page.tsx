@@ -6,6 +6,7 @@ import { Placeholder } from './placeholder.js';
 import { SearchIcon, SyncIcon } from '@akohn/dashql-react/components/symbol_icon';
 import { TextInput } from '@akohn/dashql-react/components/text_input';
 
+import { extensionPath, usePageLocation } from '../app/routes.js';
 import { useExtensions, useRegistrySetup } from '../registry/registry_provider.js';
 import { matchesSearch, type Extension } from '../registry/registry_rows.js';
 import { ExtensionLogo } from './extension_logo.js';
@@ -15,17 +16,13 @@ import { QueryInfo } from './query_info.js';
 import { SetupStatus } from './setup_status.js';
 import * as styles from './extension_list_page.module.css';
 
-/// The path of the page of an extension
-function extensionPath(name: string): string {
-    return `/extensions/${encodeURIComponent(name)}`;
-}
-
 /// An extension as a card, a link to its page
 function ExtensionCard(props: { extension: Extension }): React.ReactElement {
     const { extension } = props;
+    const pageLocation = usePageLocation();
     const published = Math.max(...extension.channels.map(channel => channel.published.getTime()));
     return (
-        <Link to={extensionPath(extension.name)} className={styles.card} data-extension={extension.name}
+        <Link to={pageLocation(extensionPath(extension.name))} className={styles.card} data-extension={extension.name}
             title={`Last published ${formatAgo(new Date(published))}, on ${formatDate(new Date(published))}`}>
             <ExtensionLogo logo={extension.logo} title={extension.title} size={24} />
             <h2 className={styles.card_title}>{extension.title}</h2>

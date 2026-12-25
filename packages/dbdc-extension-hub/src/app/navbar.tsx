@@ -7,6 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import { APP_NAME, BrandLogo } from '../config/brand.js';
 import { useColorSchemeToggle } from '../config/color_scheme.js';
 import { useRegistrySetup } from '../registry/registry_provider.js';
+import { EXTENSIONS_PATH, usePageLocation } from './routes.js';
 import * as styles from './navbar.module.css';
 
 /// An icon of the symbol atlas
@@ -19,8 +20,9 @@ export const SymbolIcon = (props: { icon: string; size?: number; className?: str
 /// The brand in the top left corner, a click leads to the extensions
 const Brand = () => {
     const navigate = useNavigate();
+    const pageLocation = usePageLocation();
     return (
-        <button type="button" className={styles.brand} aria-label={`${APP_NAME}, all extensions`} data-testid="brand-home" onClick={() => navigate('/')}>
+        <button type="button" className={styles.brand} aria-label={`${APP_NAME}, all extensions`} data-testid="brand-home" onClick={() => navigate(pageLocation(EXTENSIONS_PATH))}>
             <BrandLogo height={13} />
             <span className={styles.brand_separator} aria-hidden="true" />
             <span className={styles.brand_name}>{APP_NAME}</span>

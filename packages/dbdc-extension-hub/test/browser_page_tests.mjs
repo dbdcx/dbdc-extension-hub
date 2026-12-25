@@ -29,14 +29,14 @@ function cards(page) {
 /// The tests by name, each with a fresh page of the site with the registry of the fixture
 const TESTS = {
     async 'isolates the page with the headers of the site'({ page, open }) {
-        await open('#/');
+        await open('/');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         const isolated = await page.evaluate(() => globalThis.crossOriginIsolated);
         await expectEqual(isolated, true, 'the isolation of the page');
     },
 
     async 'lists the extensions of the registry'({ page, open }) {
-        await open('#/');
+        await open('/');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         await expectEqual(cards(page),
             ['excel', 'snowflake', 'tpch'], 'the cards');
@@ -45,7 +45,7 @@ const TESTS = {
     },
 
     async 'searches the extensions'({ page, open }) {
-        await open('#/');
+        await open('/');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         await page.fill('[data-testid="extension-search"] input, input[data-testid="extension-search"]', 'snow');
         await expectEqual(cards(page),
@@ -56,7 +56,7 @@ const TESTS = {
     },
 
     async 'shows an extension with its functions, examples and builds'({ page, open }) {
-        await open('#/');
+        await open('/');
         await page.waitForSelector('[data-extension="tpch"]', { timeout: TIMEOUT });
         await page.click('[data-extension="tpch"]');
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
@@ -93,7 +93,7 @@ const TESTS = {
 
     async 'keeps the title of an extension next to the switch of the channel on a phone'({ page, open }) {
         await page.setViewportSize({ width: 390, height: 800 });
-        await open('#/extensions/tpch?channel=main');
+        await open('/extensions/tpch?channel=main');
         await page.waitForSelector('[data-testid="channel-control"]', { timeout: TIMEOUT });
         const whole = () => page.locator('h1').evaluate(title => title.clientWidth > 0 && title.scrollWidth <= title.clientWidth);
         await expectEqual(whole, true, 'the whole title');
@@ -111,7 +111,7 @@ const TESTS = {
         // The commands with the URL of the WebAssembly relative to the registry
         const commands = async () => (await texts(page, '[data-testid="get-started"] pre')())
             .map(command => command.replace(/http:\/\/[^/]+\//, '<registry>/'));
-        await open('#/extensions/tpch');
+        await open('/extensions/tpch');
         await page.waitForSelector('[data-testid="get-started"]', { timeout: TIMEOUT });
         await expectEqual(commands, [
             '\\extension install tpch',
@@ -135,7 +135,7 @@ const TESTS = {
             element.tagName === 'IMG'
                 ? [element.dataset.logo.split('/').pop(), element.complete && element.naturalWidth > 0]
                 : ['initial', element.textContent]);
-        await open('#/');
+        await open('/');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         await expectEqual(logo('tpch'), ['logo-light-theme.svg', true], 'the logo of tpch');
         await expectEqual(logo('excel'), ['logo-light-theme.svg', true], 'the logo of excel');
@@ -155,7 +155,7 @@ const TESTS = {
     },
 
     async 'shows the latest release that is no pre-release, and the settings'({ page, open }) {
-        await open('#/extensions/snowflake');
+        await open('/extensions/snowflake');
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
         await expectEqual(texts(page, 'header [data-channel]'), ['v0.0.1'], 'the latest release');
         await page.click('[data-page-tab="settings"]');
@@ -163,7 +163,7 @@ const TESTS = {
     },
 
     async 'shows the query of HyperDB'({ page, open }) {
-        await open('#/');
+        await open('/');
         await page.waitForSelector('[data-extension]', { timeout: TIMEOUT });
         const sql = page.locator('[data-testid="query-info"] pre');
         await expectEqual(() => sql.isVisible(), false, 'the query is closed');
@@ -173,13 +173,29 @@ const TESTS = {
             true, 'the query of the extensions');
     },
 
+    async 'keeps the path and the registry of a page over a reload and the way back'({ page, open }) {
+        const location = () => page.evaluate(() => [window.location.pathname, new URLSearchParams(window.location.search).has('registry'), window.location.hash]);
+        await open('/');
+        await page.waitForSelector('[data-extension="tpch"]', { timeout: TIMEOUT });
+        await page.click('[data-extension="tpch"]');
+        await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
+        await expectEqual(location, ['/extensions/tpch', true, ''], 'the URL of the extension');
+        await page.reload();
+        await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
+        await expectEqual(await page.evaluate(() => globalThis.crossOriginIsolated), true, 'the isolation of the route');
+        await page.click('[data-testid="back"]');
+        await expectEqual(location, ['/', true, ''], 'the URL of the extensions');
+        await open('/unknown/path');
+        await expectEqual(location, ['/', true, ''], 'the URL of an unknown path');
+    },
+
     async 'says that an extension is unknown'({ page, open }) {
-        await open('#/extensions/nothing');
+        await open('/extensions/nothing');
         await page.waitForSelector('[data-testid="unknown-extension"]', { timeout: TIMEOUT });
     },
 
     async 'says that the page has no registry'({ page, openWithoutRegistry }) {
-        await openWithoutRegistry('#/');
+        await openWithoutRegistry('/');
         await page.waitForSelector('[data-testid="setup-unconfigured"]', { timeout: TIMEOUT });
     },
 };
@@ -195,13 +211,14 @@ export async function runPageTests(newContext, site, registry, only) {
         const page = await context.newPage();
         const errors = [];
         page.on('pageerror', error => errors.push(error.message));
-        const open = async hash => {
-            await page.goto(`${site}/?registry=${encodeURIComponent(`${registry}/`)}${hash}`);
+        const goto = async (path, registryUrl) => {
+            const url = new URL(path, site);
+            url.searchParams.set('registry', registryUrl);
+            await page.goto(url.href);
         };
+        const open = path => goto(path, `${registry}/`);
         // An empty parameter overrides the registry of static/config.json
-        const openWithoutRegistry = async hash => {
-            await page.goto(`${site}/?registry=${hash}`);
-        };
+        const openWithoutRegistry = path => goto(path, '');
         const started = performance.now();
         try {
             await TESTS[name]({ page, open, openWithoutRegistry });

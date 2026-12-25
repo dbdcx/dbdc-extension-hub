@@ -1,0 +1,4 @@
+# The rewrites of the site on Cloudflare Pages: the page of an extension is a route of the app, not a file. Status 200
+# serves the entrypoint under the URL of the route. Pages applies a rule even if a file matches, so a rule for /* would
+# hide static/. The browser test (test/static_server.mjs) serves the bundle with the same rules.
+/extensions/* / 200

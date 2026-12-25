@@ -199,8 +199,8 @@ export default vite.defineConfig(({ mode }) => {
         ],
         root: entrypointsDir,
         publicDir: false,
-        // Relative, so that the site works on any domain and under any path
-        base: './',
+        // Absolute, since _redirects serves the page under the paths of the routes too, e.g. /extensions/tpch
+        base: '/',
         build: {
             emptyOutDir: true,
             target: 'es2022',
