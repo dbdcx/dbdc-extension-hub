@@ -220,6 +220,11 @@ const TESTS = {
         const before = await transform();
         await page.waitForTimeout(500);
         await expectEqual(transform, before, 'the place of the block');
+        // The logo lights up below the pointer
+        const color = () => page.locator('[data-cloud-extension="tpch"] [data-logo]').evaluate(element => getComputedStyle(element).backgroundColor);
+        await expectEqual(color, 'rgb(8, 41, 40)', 'the color of the logo');
+        await page.hover('[data-cloud-extension="tpch"]');
+        await expectEqual(color, 'rgb(63, 214, 192)', 'the color of the logo below the pointer');
         await page.click('[data-cloud-extension="tpch"]');
         await page.waitForSelector('[data-testid="about"]', { timeout: TIMEOUT });
     },

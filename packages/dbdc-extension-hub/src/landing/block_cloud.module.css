@@ -20,8 +20,8 @@
    shows it. */
 .face {
     color-scheme: dark;
-    /* The monochrome logos are a very dark green, like cut into the blocks */
-    color: #04211d;
+    /* The monochrome logos are a dark green, close to the blocks so that they look cut into them */
+    color: #082928;
     position: absolute;
     top: 0;
     left: 0;
@@ -32,7 +32,13 @@
     visibility: hidden;
     pointer-events: auto;
     text-decoration: none;
+    transition: color 120ms ease-out;
     animation: appear 400ms ease-out;
+}
+
+.face:hover,
+.face:focus-visible {
+    color: var(--dbcom_accent);
 }
 
 .face:focus-visible {
@@ -45,5 +51,6 @@
     .cloud,
     .face {
         animation: none;
+        transition: none;
     }
 }
