@@ -93,6 +93,18 @@ const TESTS = {
         await expectEqual(cards(page), ['excel', 'snowflake', 'tpch'], 'the cards after the way back');
     },
 
+    async 'shows the signature and the parameters of a function'({ page, open }) {
+        await open('/extensions/excel?tab=functions');
+        await expectEqual(texts(page, '[data-testid="signature"]'), ['read_xlsx(source, [sheet], [range], [header])'], 'the signature');
+        await expectEqual(texts(page, '[data-testid="parameters"] dt'), ['source', 'sheet', 'range', 'header'], 'the parameters');
+        await expectEqual(async () => (await texts(page, '[data-testid="parameters"] dd')())[1],
+            'varchar, optionalThe name of the sheet. Without it, the first sheet.', 'the type and the description of the sheet');
+        // The manifest of tpch has no signatures, as those of contract 0.1.0
+        await open('/extensions/tpch?tab=functions');
+        await page.waitForSelector('[data-testid="functions"] tbody tr', { timeout: TIMEOUT });
+        await expectEqual(texts(page, '[data-testid="signature"]'), [], 'no signature');
+    },
+
     async 'keeps the title of an extension next to the switch of the channel on a phone'({ page, open }) {
         await page.setViewportSize({ width: 390, height: 800 });
         await open('/extensions/tpch?channel=main');

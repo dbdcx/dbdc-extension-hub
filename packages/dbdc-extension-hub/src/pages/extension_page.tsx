@@ -15,11 +15,13 @@ import type { RegistryClient } from '../registry/registry_client.js';
 import {
     CHANNELS,
     formatBytes,
+    formatSignature,
     isPreRelease,
     shortCommit,
     type Channel,
     type ExtensionBuild,
     type ExtensionExample,
+    type ExtensionFunction,
 } from '../registry/registry_rows.js';
 import { BuildLabel } from './build_label.js';
 import { CodeBox } from './code_box.js';
@@ -194,6 +196,31 @@ function OverviewTab(props: { build: ExtensionBuild; newest: ExtensionBuild | nu
     );
 }
 
+/// What a function does, how a call looks, and its parameters
+function FunctionDescription(props: { fn: ExtensionFunction }): React.ReactElement {
+    const signature = formatSignature(props.fn);
+    const parameters = props.fn.parameters ?? [];
+    return (
+        <div className={styles.function}>
+            <div>{props.fn.description}</div>
+            {signature != null && <code className={styles.signature} data-testid="signature">{signature}</code>}
+            {parameters.length > 0 && (
+                <dl className={styles.parameters} data-testid="parameters">
+                    {parameters.map(parameter => (
+                        <React.Fragment key={parameter.name}>
+                            <dt className={styles.mono}>{parameter.name}</dt>
+                            <dd>
+                                <span className={styles.parameter_type}>{parameter.type}{parameter.optional && ', optional'}</span>
+                                {parameter.description != null && <div>{parameter.description}</div>}
+                            </dd>
+                        </React.Fragment>
+                    ))}
+                </dl>
+            )}
+        </div>
+    );
+}
+
 function FunctionsTab(props: { build: ExtensionBuild }): React.ReactElement {
     return (
         <Section flush data-testid="functions">
@@ -205,7 +232,7 @@ function FunctionsTab(props: { build: ExtensionBuild }): React.ReactElement {
                 columns={[
                     { key: 'name', header: 'Function', narrow: 'title', mono: true, width: '200px', render: fn => fn.name },
                     { key: 'kind', header: 'Kind', narrow: 'trailing', width: '90px', render: fn => <Tag variant={TagVariant.Outline}>{fn.kind}</Tag> },
-                    { key: 'description', header: 'Description', wrap: true, render: fn => fn.description },
+                    { key: 'description', header: 'Description', wrap: true, render: fn => <FunctionDescription fn={fn} /> },
                 ]}
             />
         </Section>

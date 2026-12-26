@@ -3,19 +3,21 @@ import { describe, expect, it } from 'vitest';
 import {
     buildsQuery,
     compareVersions,
+    type ExtensionBuild,
     extensionsQuery,
     formatBytes,
+    formatSignature,
     groupExtensions,
     isPreRelease,
     logoImage,
     matchesSearch,
+    readExamples,
     readExtensionBuild,
     readExtensionChannel,
-    readExamples,
+    readFunctions,
     registryUrl,
     sortBuilds,
     sqlString,
-    type ExtensionBuild,
 } from './registry_rows.js';
 
 const ROOT = new URL('https://registry.example.com/');
@@ -108,11 +110,36 @@ describe('the extensions', () => {
 describe('the builds', () => {
     it('reads a row of dbdcx-extension-versions.parquet with its manifest and files', () => {
         const build = readExtensionBuild(buildRow());
-        expect(build.functions).toEqual([{ name: 'tpch_nation', kind: 'table', description: 'The nations' }]);
+        expect(build.functions).toEqual([{ name: 'tpch_nation', kind: 'table', description: 'The nations', parameters: null, returns: null }]);
         expect(build.examples[0].statements).toEqual(['SELECT 1']);
         expect(build.examples[0].kind).toBeNull();
         expect(build.files).toHaveLength(1);
         expect(build.files[0]).toMatchObject({ target: 'wasm32-wasip1', size: 1840220 });
+    });
+
+    it('reads the signatures of the functions', () => {
+        const [table, scalar, none, old] = readFunctions(JSON.stringify([
+            {
+                name: 'read_xlsx', kind: 'table', description: '', parameters: [
+                    { name: 'source', kind: 'external_source' },
+                    { name: 'sheet', kind: 'scalar', type: { name: 'varchar', length: 31 }, optional: true, description: 'The name of the sheet.' },
+                ],
+            },
+            {
+                name: 'cells', kind: 'scalar', description: '', parameters: [{ name: 'range', kind: 'scalar', type: { name: 'varchar' } }],
+                returns: { name: 'array', element: { name: 'numeric', precision: 18, scale: 2 } },
+            },
+            { name: 'now', kind: 'scalar', description: '', parameters: [], returns: 'timestamptz' },
+            { name: 'old', kind: 'table', description: '' },
+        ]));
+        expect(table.parameters).toEqual([
+            { name: 'source', type: 'external source', optional: false, description: null },
+            { name: 'sheet', type: 'varchar(31)', optional: true, description: 'The name of the sheet.' },
+        ]);
+        expect(formatSignature(table)).toBe('read_xlsx(source, [sheet])');
+        expect(formatSignature(scalar)).toBe('cells(range) → numeric(18, 2)[]');
+        expect(formatSignature(none)).toBe('now() → timestamptz');
+        expect(formatSignature(old)).toBeNull();
     });
 
     it('reads the logo of a build, the image for a light theme also for a dark one if it has none', () => {

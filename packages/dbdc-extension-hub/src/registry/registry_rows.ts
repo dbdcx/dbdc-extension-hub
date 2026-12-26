@@ -56,6 +56,20 @@ export interface ExtensionFunction {
     /// table or scalar
     kind: string;
     description: string;
+    /// In SQL order. Null in manifests of contract 0.1.0, which declare none.
+    parameters: ExtensionParameter[] | null;
+    /// The type of the result of a scalar function
+    returns: string | null;
+}
+
+export interface ExtensionParameter {
+    name: string;
+    /// The SQL type, or what a parameter takes that is no value, e.g. external source
+    type: string;
+    /// May a call leave it out?
+    optional: boolean;
+    /// What it means, null for one that the extension does not describe
+    description: string | null;
 }
 
 export interface ExtensionExample {
@@ -189,8 +203,11 @@ export function matchesSearch(extension: Extension, search: string): boolean {
 function jsonObjects(json: unknown): Row[] {
     if (typeof json !== 'string' || json === '') return [];
     const value: unknown = JSON.parse(json);
-    if (!Array.isArray(value)) return [];
-    return value.filter((item): item is Row => item != null && typeof item === 'object' && !Array.isArray(item));
+    return Array.isArray(value) ? objects(value) : [];
+}
+
+function objects(items: unknown[]): Row[] {
+    return items.filter((item): item is Row => item != null && typeof item === 'object' && !Array.isArray(item));
 }
 
 function field(item: Row, name: string): string {
@@ -202,12 +219,43 @@ export function readSettings(json: unknown): ExtensionSetting[] {
     return jsonObjects(json).map(item => ({ name: field(item, 'name'), description: field(item, 'description') }));
 }
 
+/// A type of the manifest as SQL writes it: a name, or a map with the name and the attributes of the type, e.g.
+/// {"name": "numeric", "precision": 18, "scale": 2}
+export function formatType(type: unknown): string {
+    if (typeof type === 'string') return type;
+    if (type == null || typeof type !== 'object') return '';
+    const { name, length, precision, scale, element } = type as Row;
+    if (name === 'array') return `${formatType(element)}[]`;
+    const attributes = [length, precision, scale].filter(attribute => typeof attribute === 'number');
+    return `${typeof name === 'string' ? name : ''}${attributes.length > 0 ? `(${attributes.join(', ')})` : ''}`;
+}
+
+function readParameter(item: Row): ExtensionParameter {
+    return {
+        name: field(item, 'name'),
+        // Only a scalar parameter has a type, the kind of another one says what it takes
+        type: item.type != null ? formatType(item.type) : field(item, 'kind').replaceAll('_', ' '),
+        optional: item.optional === true,
+        description: field(item, 'description') || null,
+    };
+}
+
 export function readFunctions(json: unknown): ExtensionFunction[] {
     return jsonObjects(json).map(item => ({
         name: field(item, 'name'),
         kind: field(item, 'kind'),
         description: field(item, 'description'),
+        parameters: Array.isArray(item.parameters) ? objects(item.parameters).map(readParameter) : null,
+        returns: item.returns != null ? formatType(item.returns) : null,
     }));
+}
+
+/// How a call of a function looks, with the optional parameters in brackets, e.g. read_xlsx(source, [sheet]). Null if
+/// the manifest declares no parameters.
+export function formatSignature(fn: ExtensionFunction): string | null {
+    if (fn.parameters == null) return null;
+    const parameters = fn.parameters.map(parameter => (parameter.optional ? `[${parameter.name}]` : parameter.name));
+    return `${fn.name}(${parameters.join(', ')})${fn.returns != null ? ` → ${fn.returns}` : ''}`;
 }
 
 export function readExamples(json: unknown): ExtensionExample[] {

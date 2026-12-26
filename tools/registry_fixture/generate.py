@@ -47,6 +47,15 @@ MANIFESTS = {
             "description": "The rows of a worksheet: read_xlsx(source, sheet, range, header). The source is one or "
                            "more files; the sheet, the range of cells, e.g. B3:F100, and whether the first row has "
                            "the names of the columns can be left out.",
+            "parameters": [
+                {"name": "source", "kind": "external_source",
+                 "description": "One or more files, e.g. s3_location('s3://bucket/sales.xlsx')."},
+                {"name": "sheet", "kind": "scalar", "type": {"name": "varchar"}, "optional": True,
+                 "description": "The name of the sheet. Without it, the first sheet."},
+                {"name": "range", "kind": "scalar", "type": {"name": "varchar"}, "optional": True,
+                 "description": "The range of cells, e.g. B3:F100. Without it, all cells of the sheet."},
+                {"name": "header", "kind": "scalar", "type": {"name": "varchar"}, "optional": True},
+            ],
         }],
         "examples": [{
             "title": "Read a range of a sheet",

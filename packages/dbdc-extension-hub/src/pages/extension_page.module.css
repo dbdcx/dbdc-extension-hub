@@ -35,6 +35,42 @@
     font-family: var(--font_family_mono);
 }
 
+/* The description of a function, its signature and its parameters */
+.function {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    line-height: 1.5;
+}
+
+.signature {
+    font-family: var(--font_family_mono);
+    font-size: var(--font_size_caption);
+    overflow-wrap: anywhere;
+}
+
+.parameters {
+    display: grid;
+    /* A long name wraps, so that it leaves room for the description */
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
+    gap: 4px 16px;
+    margin: 0;
+    padding-left: 12px;
+    border-left: 2px solid var(--color_border);
+}
+
+.parameters dt,
+.parameters dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.parameter_type {
+    color: var(--color_fg_muted);
+    font-family: var(--font_family_mono);
+    font-size: var(--font_size_caption);
+}
+
 .caption {
     margin: 0 0 10px;
     color: var(--color_fg_muted);
