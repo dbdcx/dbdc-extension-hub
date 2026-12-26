@@ -76,64 +76,78 @@ function ExampleSection(props: { example: ExtensionExample }): React.ReactElemen
     );
 }
 
-/// The code that installs the newest build of a channel with hyperdb-wasm. The version latest of npm has no
-/// installExtension yet, and the engine refuses to create functions without the setting.
-function installCode(name: string, channel: Channel): string {
+/// The code that installs a build with hyperdb-wasm: without a version or a commit it is the newest of the channel. The
+/// version latest of npm has no installExtension yet, and the engine refuses to create functions without the setting.
+function installCode(build: ExtensionBuild, isNewest: boolean): string {
+    const release = build.channel === 'release';
+    const options = [
+        ...(release ? [] : [`channel: '${build.channel}'`]),
+        ...(isNewest ? [] : [release ? `version: '${build.version}'` : `commit: '${build.commit}'`]),
+    ];
     return [
         '// npm install hyperdb-wasm@experimental',
         "import { HyperDB } from 'hyperdb-wasm';",
         '',
         'const db = await HyperDB.create({ settings: { experimental_udf_creation: true } });',
         'const connection = await db.connect();',
-        `await connection.installExtension('${name}'${channel === 'release' ? '' : `, { channel: '${channel}' }`});`,
+        `await connection.installExtension('${build.name}'${options.length === 0 ? '' : `, { ${options.join(', ')} }`});`,
     ].join('\n');
 }
 
 /// The commands of the shell that install the extension: by its name or by the URL of its directory in the registry, the
 /// newest build of the channel, and by the URL of the WebAssembly of a target, the build that the page shows, with its
 /// digest as the fragment #sha256=, to check the file against. The last box does it in JavaScript, without the shell.
-function GetStartedSection(props: { build: ExtensionBuild; client: RegistryClient }): React.ReactElement {
+/// The commands for the newest build are disabled if the page shows another one: they would not install it.
+function GetStartedSection(props: { build: ExtensionBuild; newest: ExtensionBuild | null; client: RegistryClient }): React.ReactElement {
     const { build, client } = props;
     const release = build.channel === 'release';
-    const label = release ? `v${build.version}` : `main ${shortCommit(build.commit)}`;
-    const newest = release ? 'newest release' : 'newest build of main';
+    const buildLabel = (b: ExtensionBuild) => (release ? `v${b.version}` : `main ${shortCommit(b.commit)}`);
+    const label = buildLabel(build);
+    const isNewest = props.newest != null && buildKey(props.newest) === buildKey(build);
+    const newestLabel = release ? 'newest release' : 'newest build of main';
+    const newest = isNewest ? newestLabel
+        : props.newest == null ? 'only for releases, there is none yet'
+            : `only for the ${newestLabel}, ${buildLabel(props.newest)}`;
     const channel = release ? '' : ' main';
     const commands = [
         {
             key: 'name',
             title: `In the shell, by name (${newest})`,
             command: `\\extension install ${build.name}${channel}`,
+            disabled: !isNewest,
         },
         {
             key: 'directory',
             title: `In the shell, by base URL (${newest})`,
             command: `\\extension install ${client.fileUrl(`extensions/${build.name}`).href}${channel}`,
+            disabled: !isNewest,
         },
         ...build.files.map(file => ({
             key: file.target,
             title: `In the shell, by file URL (exactly ${label}${build.files.length > 1 ? ` for ${file.target}` : ''})`,
             command: `\\extension install ${client.fileUrl(file.file).href}${file.sha256 == null ? '' : `#sha256=${file.sha256}`}`,
+            disabled: false,
         })),
     ];
     return (
         <Section title="Get started" data-testid="get-started">
             <div className={styles.commands}>
-                {commands.map(({ key, title, command }) => (
+                {commands.map(({ key, title, command, disabled }) => (
                     <div key={key} className={styles.command}>
                         <span className={styles.command_title}>{title}</span>
-                        <CodeBox wrap code={command} copyLabel="Copy the command" />
+                        <CodeBox wrap code={command} copyLabel="Copy the command" disabled={disabled} />
                     </div>
                 ))}
                 <div className={styles.command}>
-                    <span className={styles.command_title}>{`In JavaScript (${newest})`}</span>
-                    <CodeBox wrap code={installCode(build.name, build.channel)} copyLabel="Copy the code" />
+                    <span className={styles.command_title}>{`In JavaScript (${isNewest ? newestLabel : `exactly ${label}`})`}</span>
+                    <CodeBox wrap code={installCode(build, isNewest)} copyLabel="Copy the code" />
                 </div>
             </div>
         </Section>
     );
 }
 
-function OverviewTab(props: { build: ExtensionBuild; client: RegistryClient }): React.ReactElement {
+function OverviewTab(props: { build: ExtensionBuild; newest: ExtensionBuild | null; client: RegistryClient }): React.ReactElement {
     const { build, client } = props;
     return (
         <>
@@ -153,7 +167,7 @@ function OverviewTab(props: { build: ExtensionBuild; client: RegistryClient }): 
                     ['Published', <span key="published" title={formatAgo(build.published)}>{formatDateTime(build.published)}</span>],
                 ]} />
             </Section>
-            <GetStartedSection build={build} client={client} />
+            <GetStartedSection build={build} newest={props.newest} client={client} />
             <Section title="Files" flush data-testid="files">
                 <ResponsiveTable
                     aria-label="Files"
@@ -268,6 +282,11 @@ function selectBuild(builds: ExtensionBuild[], channel: Channel | null, commit: 
     return candidates.find(b => b.channel !== 'release' || !isPreRelease(b.version)) ?? candidates[0] ?? null;
 }
 
+/// The build that an install by name takes: the newest of the channel, for releases the newest that is no pre-release
+function newestBuild(builds: ExtensionBuild[], channel: Channel): ExtensionBuild | null {
+    return builds.find(b => b.channel === channel && (channel !== 'release' || !isPreRelease(b.version))) ?? null;
+}
+
 /// The parameters of the page: the channel and the commit of the build, and the tab
 function usePageParams() {
     const [params, setParams] = useSearchParams();
@@ -328,7 +347,7 @@ export function ExtensionPage(): React.ReactElement {
     } else {
         content = (
             <>
-                {params.tab === 'overview' && <OverviewTab build={build} client={client} />}
+                {params.tab === 'overview' && <OverviewTab build={build} newest={newestBuild(all, build.channel)} client={client} />}
                 {params.tab === 'functions' && <FunctionsTab build={build} />}
                 {params.tab === 'settings' && <SettingsTab build={build} />}
                 {params.tab === 'examples' && <ExamplesTab build={build} />}

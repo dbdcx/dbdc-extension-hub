@@ -11,10 +11,12 @@ export function CodeBox(props: {
     copyLabel: string;
     /// Long lines wrap instead of being scrolled, e.g. a command with a URL
     wrap?: boolean;
+    /// Greyed out and without the button, e.g. a command that does not apply
+    disabled?: boolean;
 }): React.ReactElement {
     return (
-        <div className={styles.box}>
-            <div className={styles.actions}><CopyButton value={props.code} label={props.copyLabel} /></div>
+        <div className={classNames(styles.box, props.disabled && styles.box_disabled)} aria-disabled={props.disabled ? true : undefined}>
+            {!props.disabled && <div className={styles.actions}><CopyButton value={props.code} label={props.copyLabel} /></div>}
             <pre className={classNames(styles.text, props.wrap && styles.text_wrap)}>{props.code}</pre>
         </div>
     );

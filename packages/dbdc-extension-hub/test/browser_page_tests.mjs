@@ -121,6 +121,8 @@ const TESTS = {
             '\\extension install <registry>/extensions/tpch/release/442cb6842c93740c90b590f5c5940547009007c9b6433fea14f17ef5bdc34704/tpch-wasm32-wasip1.wasm#sha256=4307ebc2f3a4dc5ccc72d60a91dbbac30c3d2a02b662e702982d0587724a5448',
             code("await connection.installExtension('tpch');"),
         ], 'the commands of the release');
+        const disabled = texts(page, '[data-testid="get-started"] [aria-disabled="true"] pre');
+        await expectEqual(disabled, [], 'the disabled commands of the newest release');
         await page.locator('[data-testid="channel-control"] button', { hasText: 'Main' }).click();
         await expectEqual(commands, [
             '\\extension install tpch main',
@@ -129,6 +131,20 @@ const TESTS = {
             code("await connection.installExtension('tpch', { channel: 'main' });"),
         ], 'the commands of the build of main');
         await expectEqual(texts(page, 'header [data-channel]'), ['main 913e8df'], 'the header of the build of main');
+        await expectEqual(disabled, [], 'the disabled commands of the newest build of main');
+
+        // An older release: the commands that install the newest one are disabled, the code names the version
+        await page.click('[data-page-tab="builds"]');
+        await page.locator('[data-testid="channel-control"] button', { hasText: 'Release' }).click();
+        await page.click('[data-testid="builds"] tbody tr:nth-child(2)');
+        await page.click('[data-page-tab="overview"]');
+        await expectEqual(async () => (await disabled()).map(command => command.replace(/http:\/\/[^/]+\//, '<registry>/')), [
+            '\\extension install tpch',
+            '\\extension install <registry>/extensions/tpch',
+        ], 'the disabled commands of an older release');
+        await expectEqual(async () => (await commands()).at(-1), code("await connection.installExtension('tpch', { version: '0.0.0' });"),
+            'the code of an older release');
+        await expectEqual(async () => (await page.locator('[data-testid="get-started"] button').count()), 2, 'the buttons to copy of an older release');
     },
 
     async 'shows the logos of the extensions for the color scheme'({ page, open }) {
