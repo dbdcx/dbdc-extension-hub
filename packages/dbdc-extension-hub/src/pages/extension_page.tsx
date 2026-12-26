@@ -5,7 +5,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Button, ButtonSize } from '@akohn/dashql-react/components/button';
 import { SegmentedControl, SegmentedControlSize } from '@akohn/dashql-react/components/segmented_control';
 import { Placeholder } from './placeholder.js';
-import { SyncIcon } from '@akohn/dashql-react/components/symbol_icon';
+import { SymbolIcon, SyncIcon } from '@akohn/dashql-react/components/symbol_icon';
 import { Tag, TagVariant } from '@akohn/dashql-react/components/tag';
 import { classNames } from '@akohn/dashql-react/dom/classnames';
 
@@ -36,10 +36,22 @@ type TabKey = (typeof TABS)[number];
 /// The key of a build: a channel has a commit once
 const buildKey = (build: ExtensionBuild) => `${build.channel}:${build.commit}`;
 
+const GitHubIcon = SymbolIcon('github');
+
 function GitHubLink(props: { repository: string; path?: string; children: React.ReactNode }): React.ReactElement {
     return (
         <a className={styles.link} href={`https://github.com/${props.repository}${props.path ?? ''}`} target="_blank" rel="noopener noreferrer">
             {props.children}
+        </a>
+    );
+}
+
+/// The repository of an extension as the logo of GitHub, in the header of a section
+function RepositoryButton(props: { repository: string }): React.ReactElement {
+    const label = `${props.repository} on GitHub`;
+    return (
+        <a className={styles.repository_button} href={`https://github.com/${props.repository}`} target="_blank" rel="noopener noreferrer" aria-label={label} title={label} data-testid="repository-link">
+            <GitHubIcon size={16} />
         </a>
     );
 }
@@ -125,7 +137,7 @@ function OverviewTab(props: { build: ExtensionBuild; client: RegistryClient }): 
     const { build, client } = props;
     return (
         <>
-            <Section title="About" data-testid="about">
+            <Section title="About" actions={<RepositoryButton repository={build.repository} />} data-testid="about">
                 {build.description !== '' && <p className={styles.about_description}>{build.description}</p>}
                 <KeyValueList dense items={[
                     ['Name', <code key="name" className={styles.mono}>{build.name}</code>],
