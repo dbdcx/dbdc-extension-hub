@@ -154,10 +154,10 @@ def versions_schema() -> pa.Schema:
 
 def extensions_schema() -> pa.Schema:
     """The schema of extensions_parquet() of registry.py"""
-    fields = [pa.field(column, pa.string(), False) for column in ("name", "channel", "repository", "version", "commit",
-                                                                   "title", "description", "versions_file")]
+    fields = [pa.field(column, pa.string(), False) for column in ("name", "repository", "title", "description",
+                                                                   "versions_file")]
     fields += [pa.field(f"logo_{image}", pa.string()) for image in LOGO_IMAGES]
-    fields += [pa.field("versions", pa.int32(), False), pa.field("published", pa.timestamp("ms", tz="UTC"), False)]
+    fields.append(pa.field("published", pa.timestamp("ms", tz="UTC"), False))
     return pa.schema(fields)
 
 
@@ -207,7 +207,7 @@ def main() -> None:
 
     extension_rows = []
     for name in sorted(rows):
-        ordered = []
+        ordered, latest = [], []  # the latest build of every channel that has one, the release first
         for channel in CHANNELS:
             builds = [row for row in rows[name] if row["channel"] == channel]
             builds.sort(key=(lambda row: precedence(row["version"])) if channel == "release"
@@ -215,13 +215,15 @@ def main() -> None:
             ordered += builds
             if not builds:
                 continue
-            latest = next((row for row in builds if precedence(row["version"])[3] or channel != "release"), builds[0])
-            extension_rows.append({
-                "name": name, "channel": channel, "repository": latest["repository"], "version": latest["version"],
-                "commit": latest["commit"], "title": latest["title"], "description": latest["description"],
-                "versions_file": versions_key(name), "versions": len(builds), "published": latest["published"],
-                **{f"logo_{image}": latest[f"logo_{image}"] for image in LOGO_IMAGES},
-            })
+            latest.append(next((row for row in builds if precedence(row["version"])[3] or channel != "release"),
+                               builds[0]))
+        logo = next((row for row in latest if row["logo_light_theme"]), latest[0])
+        extension_rows.append({
+            "name": name, "repository": latest[0]["repository"], "title": latest[0]["title"],
+            "description": latest[0]["description"], "versions_file": versions_key(name),
+            **{f"logo_{image}": logo[f"logo_{image}"] for image in LOGO_IMAGES},
+            "published": max(row["published"] for row in rows[name]),
+        })
         path = root / versions_key(name)
         path.parent.mkdir(parents=True, exist_ok=True)
         pq.write_table(pa.Table.from_pylist(ordered, schema=versions_schema()), path)

@@ -1,7 +1,7 @@
 // The rows of the Parquet files of the registry (../dbdc-extension-registry, docs/registry.md there) as the hub shows
 // them:
 //
-// - dbdcx-extensions.parquet has a row of every channel of an extension with builds in it, with its latest build.
+// - dbdcx-extensions.parquet has a row of every extension with builds.
 // - extensions/<name>/dbdcx-extension-versions.parquet has a row of every build of an extension, with its manifest:
 //   the settings, the functions and the examples as JSON, and the file of every target in R2.
 //
@@ -15,35 +15,18 @@ export type Channel = (typeof CHANNELS)[number];
 export const TARGETS = ['wasm32-wasip1', 'wasm64-wasip1'] as const;
 export type Target = (typeof TARGETS)[number];
 
-/// A row of dbdcx-extensions.parquet: a channel of an extension with its latest build
-export interface ExtensionChannel {
+/// A row of dbdcx-extensions.parquet: an extension, with the title, the description and the logo that the registry
+/// takes from its latest release, or from main
+export interface Extension {
     name: string;
-    channel: Channel;
     repository: string;
-    version: string;
-    commit: string;
     title: string;
     description: string;
     /// The Parquet file of the builds of the extension, relative to the root of the registry
     versionsFile: string;
-    /// The number of builds in the channel
-    versions: number;
+    logo: ExtensionLogo | null;
+    /// When a build of any channel was last published
     published: Date;
-    /// Of the latest build
-    logo: ExtensionLogo | null;
-}
-
-/// An extension with its channels, the latest release first
-export interface Extension {
-    name: string;
-    repository: string;
-    /// Of the channel that the hub shows first: release, or main without a release
-    title: string;
-    description: string;
-    versionsFile: string;
-    /// Of the first channel whose latest build has one
-    logo: ExtensionLogo | null;
-    channels: ExtensionChannel[];
 }
 
 export interface ExtensionSetting {
@@ -154,43 +137,33 @@ function channel(row: Row): Channel {
 }
 
 /// A row of dbdcx-extensions.parquet
-export function readExtensionChannel(row: Row): ExtensionChannel {
+export function readExtension(row: Row): Extension {
     return {
         name: text(row, 'name'),
-        channel: channel(row),
         repository: text(row, 'repository'),
-        version: text(row, 'version'),
-        commit: text(row, 'commit'),
         title: text(row, 'title'),
         description: text(row, 'description'),
         versionsFile: text(row, 'versions_file'),
-        versions: optionalNumber(row, 'versions') ?? 0,
-        published: timestamp(row, 'published'),
         logo: readLogo(row),
+        published: timestamp(row, 'published'),
     };
 }
 
-/// The channels of the extensions grouped by extension, by name, the channels of an extension in the order of CHANNELS
-export function groupExtensions(rows: ExtensionChannel[]): Extension[] {
-    const byName = new Map<string, ExtensionChannel[]>();
-    for (const row of rows) {
-        byName.set(row.name, [...(byName.get(row.name) ?? []), row]);
-    }
-    return [...byName.entries()]
-        .sort(([a], [b]) => a.localeCompare(b))
-        .map(([name, channels]) => {
-            channels.sort((a, b) => CHANNELS.indexOf(a.channel) - CHANNELS.indexOf(b.channel));
-            const first = channels[0];
-            return {
-                name,
-                repository: first.repository,
-                title: first.title,
-                description: first.description,
-                versionsFile: first.versionsFile,
-                logo: channels.find(channel => channel.logo != null)?.logo ?? null,
-                channels,
-            };
+/// The extensions of the rows of dbdcx-extensions.parquet, by name.
+/// A registry of an older registry.py has a row of every channel of an extension, with the column channel: their
+/// rows are merged, the release first. Once the registry is published without it, this only has to read and sort.
+export function readExtensions(rows: Row[]): Extension[] {
+    const byName = new Map<string, Extension>();
+    const releasesFirst = [...rows].sort((a, b) => Number(a.channel === 'main') - Number(b.channel === 'main'));
+    for (const extension of releasesFirst.map(readExtension)) {
+        const first = byName.get(extension.name);
+        byName.set(extension.name, first == null ? extension : {
+            ...first,
+            logo: first.logo ?? extension.logo,
+            published: first.published > extension.published ? first.published : extension.published,
         });
+    }
+    return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /// Does an extension match the words of a search, in its name, title or description?
@@ -388,7 +361,7 @@ export function extensionsQuery(root: URL): string {
     return [
         'SELECT *',
         `FROM external(${sqlString(url.href)}, format => 'parquet')`,
-        "ORDER BY name, CASE channel WHEN 'release' THEN 0 ELSE 1 END",
+        'ORDER BY name',
     ].join('\n');
 }
 

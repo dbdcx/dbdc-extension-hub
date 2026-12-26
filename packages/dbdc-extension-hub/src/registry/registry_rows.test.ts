@@ -7,13 +7,12 @@ import {
     extensionsQuery,
     formatBytes,
     formatSignature,
-    groupExtensions,
     isPreRelease,
     logoImage,
     matchesSearch,
     readExamples,
     readExtensionBuild,
-    readExtensionChannel,
+    readExtensions,
     readFunctions,
     registryUrl,
     sortBuilds,
@@ -22,18 +21,15 @@ import {
 
 const ROOT = new URL('https://registry.example.com/');
 
-function channelRow(name: string, channel: string, title = name.toUpperCase()) {
+function extensionRow(name: string, overrides: Record<string, unknown> = {}) {
     return {
         name,
-        channel,
         repository: `dbdcx/${name}`,
-        version: '0.0.1',
-        commit: 'e4405b0d19266f1ca398172366776b5588e44dd7',
-        title,
+        title: name.toUpperCase(),
         description: `The ${name}`,
         versions_file: `extensions/${name}/dbdcx-extension-versions.parquet`,
-        versions: 2,
         published: 1764320000000,
+        ...overrides,
     };
 }
 
@@ -64,42 +60,30 @@ function buildRow(overrides: Record<string, unknown> = {}) {
 }
 
 describe('the extensions', () => {
-    it('reads a row of dbdcx-extensions.parquet', () => {
-        const row = readExtensionChannel(channelRow('tpch', 'main'));
-        expect(row.channel).toBe('main');
-        expect(row.versionsFile).toBe('extensions/tpch/dbdcx-extension-versions.parquet');
-        expect(row.published.toISOString()).toBe('2025-11-28T08:53:20.000Z');
-    });
-
-    it('refuses an unknown channel', () => {
-        expect(() => readExtensionChannel(channelRow('tpch', 'nightly'))).toThrow('unknown channel nightly');
-    });
-
-    it('groups the channels by extension, the release first', () => {
-        const extensions = groupExtensions([
-            readExtensionChannel(channelRow('tpch', 'main', 'TPC-H main')),
-            readExtensionChannel(channelRow('excel', 'release')),
-            readExtensionChannel(channelRow('tpch', 'release', 'TPC-H')),
-        ]);
-        expect(extensions.map(extension => extension.name)).toEqual(['excel', 'tpch']);
-        expect(extensions[1].channels.map(channel => channel.channel)).toEqual(['release', 'main']);
-        expect(extensions[1].title).toBe('TPC-H');
-    });
-
-    it('takes the logo of the first channel that has one', () => {
+    it('reads the rows of dbdcx-extensions.parquet, by name', () => {
         const logo = { logo_light_theme: 'extensions/tpch/main/913e8df/logo-light-theme.svg', logo_dark_theme: null };
-        const [extension] = groupExtensions([
-            readExtensionChannel({ ...channelRow('tpch', 'main'), ...logo }),
-            readExtensionChannel({ ...channelRow('tpch', 'release'), logo_light_theme: null, logo_dark_theme: null }),
-        ]);
-        expect(extension.channels[0].logo).toBeNull();
-        expect(extension.logo).toEqual({ lightTheme: logo.logo_light_theme, darkTheme: null, monochrome: null });
+        const extensions = readExtensions([extensionRow('tpch', logo), extensionRow('excel')]);
+        expect(extensions.map(extension => extension.name)).toEqual(['excel', 'tpch']);
+        expect(extensions[1].versionsFile).toBe('extensions/tpch/dbdcx-extension-versions.parquet');
+        expect(extensions[1].published.toISOString()).toBe('2025-11-28T08:53:20.000Z');
+        expect(extensions[1].logo).toEqual({ lightTheme: logo.logo_light_theme, darkTheme: null, monochrome: null });
         // A row of a registry from before the logo has no columns of it
-        expect(readExtensionChannel(channelRow('excel', 'release')).logo).toBeNull();
+        expect(extensions[0].logo).toBeNull();
+    });
+
+    it('merges the rows of the channels of an older registry, the release first', () => {
+        const extensions = readExtensions([
+            extensionRow('tpch', { channel: 'main', title: 'TPC-H main', logo_light_theme: 'main.svg', published: 1764320009000 }),
+            extensionRow('excel', { channel: 'main' }),
+            extensionRow('tpch', { channel: 'release', title: 'TPC-H', logo_light_theme: null }),
+        ]);
+        expect(extensions.map(extension => extension.title)).toEqual(['EXCEL', 'TPC-H']);
+        expect(extensions[1].logo?.lightTheme).toBe('main.svg');
+        expect(extensions[1].published.getTime()).toBe(1764320009000);
     });
 
     it('matches every word of a search', () => {
-        const [extension] = groupExtensions([readExtensionChannel(channelRow('snowflake', 'release', 'Snowflake'))]);
+        const [extension] = readExtensions([extensionRow('snowflake', { title: 'Snowflake' })]);
         expect(matchesSearch(extension, 'snow')).toBe(true);
         expect(matchesSearch(extension, 'THE snowflake')).toBe(true);
         expect(matchesSearch(extension, 'snowflake excel')).toBe(false);

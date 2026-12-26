@@ -4,7 +4,7 @@ The hub has no server of its own. [HyperDB](https://www.npmjs.com/package/hyperd
 the Parquet files that the registry publishes to R2 over HTTP:
 
 ```sql
--- The list: a row of every channel of an extension with its latest build
+-- The list: a row of every extension
 SELECT * FROM external('https://<registry>/dbdcx-extensions.parquet', format => 'parquet')
 
 -- An extension: a row of every build with its manifest and its files

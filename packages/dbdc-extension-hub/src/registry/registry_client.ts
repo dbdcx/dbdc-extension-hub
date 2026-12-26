@@ -4,9 +4,8 @@ import type { HyperDB, HyperDBConnection } from 'hyperdb-wasm';
 import {
     buildsQuery,
     extensionsQuery,
-    groupExtensions,
     readExtensionBuild,
-    readExtensionChannel,
+    readExtensions,
     registryUrl,
     sortBuilds,
     type Extension,
@@ -59,9 +58,9 @@ export class RegistryClient {
         return result;
     }
 
-    /// The extensions of dbdcx-extensions.parquet with their channels
+    /// The extensions of dbdcx-extensions.parquet
     listExtensions(): Promise<QueryResult<Extension[]>> {
-        return this.run(extensionsQuery(this.root), rows => groupExtensions(rows.map(readExtensionChannel)));
+        return this.run(extensionsQuery(this.root), rows => readExtensions(rows));
     }
 
     /// The builds of an extension of its dbdcx-extension-versions.parquet, the newest of a channel first
