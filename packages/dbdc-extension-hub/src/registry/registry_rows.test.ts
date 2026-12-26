@@ -71,17 +71,6 @@ describe('the extensions', () => {
         expect(extensions[0].logo).toBeNull();
     });
 
-    it('merges the rows of the channels of an older registry, the release first', () => {
-        const extensions = readExtensions([
-            extensionRow('tpch', { channel: 'main', title: 'TPC-H main', logo_light_theme: 'main.svg', published: 1764320009000 }),
-            extensionRow('excel', { channel: 'main' }),
-            extensionRow('tpch', { channel: 'release', title: 'TPC-H', logo_light_theme: null }),
-        ]);
-        expect(extensions.map(extension => extension.title)).toEqual(['EXCEL', 'TPC-H']);
-        expect(extensions[1].logo?.lightTheme).toBe('main.svg');
-        expect(extensions[1].published.getTime()).toBe(1764320009000);
-    });
-
     it('matches every word of a search', () => {
         const [extension] = readExtensions([extensionRow('snowflake', { title: 'Snowflake' })]);
         expect(matchesSearch(extension, 'snow')).toBe(true);

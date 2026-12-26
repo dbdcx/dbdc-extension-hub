@@ -149,21 +149,9 @@ export function readExtension(row: Row): Extension {
     };
 }
 
-/// The extensions of the rows of dbdcx-extensions.parquet, by name.
-/// A registry of an older registry.py has a row of every channel of an extension, with the column channel: their
-/// rows are merged, the release first. Once the registry is published without it, this only has to read and sort.
+/// The extensions of the rows of dbdcx-extensions.parquet, by name
 export function readExtensions(rows: Row[]): Extension[] {
-    const byName = new Map<string, Extension>();
-    const releasesFirst = [...rows].sort((a, b) => Number(a.channel === 'main') - Number(b.channel === 'main'));
-    for (const extension of releasesFirst.map(readExtension)) {
-        const first = byName.get(extension.name);
-        byName.set(extension.name, first == null ? extension : {
-            ...first,
-            logo: first.logo ?? extension.logo,
-            published: first.published > extension.published ? first.published : extension.published,
-        });
-    }
-    return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+    return rows.map(readExtension).sort((a, b) => a.name.localeCompare(b.name));
 }
 
 /// Does an extension match the words of a search, in its name, title or description?
