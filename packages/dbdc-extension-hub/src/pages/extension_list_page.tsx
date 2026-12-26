@@ -27,7 +27,7 @@ function ExtensionCard(props: { extension: Extension }): React.ReactElement {
     return (
         <Link to={pageLocation(extensionPath(extension.name))} className={styles.card} data-extension={extension.name}
             title={`Last published ${formatAgo(new Date(published))}, on ${formatDate(new Date(published))}`}>
-            <ExtensionLogo logo={extension.logo} title={extension.title} size={24} monochrome={scheme === 'dark'} />
+            <ExtensionLogo logo={extension.logo} title={extension.title} size={20} monochrome={scheme === 'dark'} />
             <h2 className={styles.card_title}>{extension.title}</h2>
             <span className={styles.card_name}>{extension.name}</span>
         </Link>

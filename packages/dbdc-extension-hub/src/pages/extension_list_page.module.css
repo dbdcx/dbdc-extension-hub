@@ -34,8 +34,8 @@
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: var(--font_size_title);
-    font-weight: 600;
+    font-size: var(--font_size_small);
+    font-weight: 500;
     line-height: 24px;
     white-space: nowrap;
     overflow: hidden;
